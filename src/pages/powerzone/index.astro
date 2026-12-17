@@ -26,6 +26,13 @@ const LADIES = wa('Hi Vikash, I would like to know more about the ladies batch a
 const FEES = wa('Hi Vikash, what is the fee for a membership at Power Zone? I am interested in the ____ plan.');
 const PT = wa('Hi Vikash, I would like to ask about personal training at Power Zone.');
 const MAP = 'https://www.google.com/maps/search/?api=1&query=The+Power+Zone+Gym+Satnali';
+const REVIEWS = 'https://www.google.com/maps/place/The+Power+Zone+Gym/@28.3714094,75.9643006,17z/data=!4m8!3m7!1s0x3912e95e911f368d:0xfd276895b43c882d!8m2!3d28.3714094!4d75.9643006!9m1!1b1';
+// verbatim from the gym's Google Maps listing, 17 Dec 2026 (5 reviews, all five stars; two left stars only)
+const reviews = [
+  { name: "morgandynamics", text: "Best gym in town hands down" },
+  { name: "Yogesh", text: "The Powerzone Gym Satnali has all the machines one needs and the trainer takes personal interest in each and eveybodys growth and improvement." },
+  { name: "Mayank Punghal", text: "The gym has a positive and motivating environment, good facilities, and everything you need to work towards your fitness goals. A special mention to Vikas Sir, who is very supportive, knowledgeable, and dedicated." },
+];
 const IG = 'https://www.instagram.com/the_powerzone_gym_satnali/';
 const slides = [
   { src: "vikash-1080.webp", srcset: `${img("vikash-640.webp")} 640w, ${img("vikash-1080.webp")} 1080w`, w: 1080, h: 1300, pos: "50% 30%", label: "Your coach", a: "One coach.", b: "Every rep.", lede: "I’m Vikash. I train every member myself.", alt: "Vikash Kumar training on the Power Zone floor" },
@@ -242,6 +249,17 @@ const plans = [
 
     /* coach */
     .coach { background: var(--ink-2); }
+    .reviews { background: var(--ink-2); }
+    .revs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 3.5rem) var(--col); }
+    .revs li { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+    .revs li:first-child { grid-row: span 2; }
+    .revs figure { margin: 0; display: grid; gap: 1rem; }
+    .revs__stars { margin: 0; color: var(--gold); letter-spacing: .15em; font-size: 1rem; }
+    .revs blockquote { margin: 0; }
+    .revs blockquote p { margin: 0; font-size: clamp(1.125rem, 1rem + .4vw, 1.375rem); line-height: 1.5; max-width: 36rem; }
+    .revs li:first-child blockquote p { font-family: var(--display); font-stretch: 64%; font-weight: 800; text-transform: uppercase; font-size: clamp(3rem, 1.5rem + 6vw, 7rem); line-height: .92; }
+    .revs figcaption { color: var(--mute); font-size: .9375rem; }
+    @media (max-width: 48rem) { .revs { grid-template-columns: minmax(0, 1fr); } .revs li:first-child { grid-row: auto; } }
     .coach__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--col); align-items: center; }
     .coach__pic { position: relative; overflow: clip; }
     .coach__pic img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; filter: contrast(1.08) saturate(.8) brightness(.92); }
@@ -267,6 +285,8 @@ const plans = [
     .floor { padding-block: clamp(1.5rem, 3vw, 2.5rem) 0; }
     .floor .ig__row { padding-bottom: .5rem; }
     .floor__card { margin: 0; display: grid; gap: .6rem; width: clamp(13rem, 20vw, 20rem); }
+    .floor__card:has(video) { width: clamp(16rem, 27vw, 27rem); }
+    .floor .ig__track { align-items: center; }
     .floor__card video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; background-size: cover; }
     .floor__card img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; filter: saturate(.85) contrast(1.05); }
     .floor__card figcaption { color: var(--mute); font-size: .9375rem; }
@@ -290,11 +310,11 @@ const plans = [
     /* day */
     .day { position: relative; margin-top: 1rem; }
     .day__bar { position: relative; height: 5.5rem; border-radius: 4px; background: repeating-linear-gradient(90deg, var(--ink-2) 0 calc(100% / 17 - 1px), var(--line) calc(100% / 17 - 1px) calc(100% / 17)); overflow: clip; }
-    .blk { position: absolute; top: 0; bottom: 0; display: flex; align-items: flex-end; padding: .7rem .8rem; font-size: .875rem; line-height: 1.2; transform-origin: left; }
+    .blk { position: absolute; top: 0; bottom: 0; display: flex; align-items: flex-end; padding: .7rem .8rem; font-size: .9375rem; font-weight: 600; line-height: 1.2; transform-origin: left; }
     .blk--gen { background: var(--ink-block); color: var(--fg); }
     .blk--lad { background: var(--gold); color: var(--on-gold); font-weight: 600; }
     .day__ticks { position: relative; height: 1.75rem; font-size: .8125rem; color: var(--mute); font-variant-numeric: tabular-nums; }
-    .day__ticks span { position: absolute; top: .5rem; transform: translateX(-50%); white-space: nowrap; }
+    .day__ticks span { position: absolute; top: .5rem; transform: translateX(-50%); white-space: nowrap; font-size: .875rem; }
     .day__ticks span:first-child { transform: none; } .day__ticks span:last-child { transform: translateX(-100%); }
     .now { position: absolute; top: -2.1rem; bottom: 1.75rem; width: 2px; background: var(--fg); display: none; }
     .now.is-on { display: block; }
@@ -371,7 +391,7 @@ const plans = [
     .visit__grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
     .visit__grid a { color: var(--fg); display: inline-block; padding-block: .6rem; }
     .visit__cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
-    .visit__map { display: block; width: 100%; height: clamp(16rem, 40vw, 26rem); border: 1px solid var(--line); margin-top: clamp(2.5rem, 5vw, 4rem); filter: grayscale(1) invert(.92) contrast(.9); }
+    .visit__map { display: block; width: 100%; height: clamp(16rem, 40vw, 26rem); border: 1px solid var(--line); margin-top: clamp(2.5rem, 5vw, 4rem); }
     @media (max-width: 56rem) { .visit__grid { grid-template-columns: minmax(0, 1fr); } }
     .foot { padding-block: 2.5rem 7rem; border-top: 1px solid var(--line); color: var(--mute); font-size: .875rem; }
     .foot a { color: var(--fg); padding-block: .6rem; }
@@ -411,7 +431,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <div class="wrap nav__in">
       <a class="brand" href="#top" aria-label="The Power Zone Gym, Satnali: back to top">
         <img src={img('logo-256.webp')} alt="" width="44" height="44" />
-        <span><b>The Power Zone</b><small>Gym · Satnali</small></span>
+        <span><b>The Power Zone</b><small>Gym in Satnali</small></span>
       </a>
       <nav aria-label="Sections"><ul>
         <li><a href="#coach">Coach</a></li>
@@ -464,20 +484,6 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       </div>
     </section>
 
-    <section class="pride" aria-labelledby="pride-h">
-      <div class="pride__bg" aria-hidden="true"><img src={img("devender-medal-640.webp")} {...ph("img/devender-medal")} alt="" width="1073" height="1317" loading="lazy" data-band /></div>
-      <div class="wrap pride__in">
-        <figure class="pride__photo"><img src={img("devender-medal-1080.webp")} {...ph("img/devender-medal")} srcset={`${img("devender-medal-640.webp")} 640w, ${img("devender-medal-1080.webp")} 1073w`} sizes="(max-width: 56rem) 92vw, 40vw" alt="Vikash Kumar holding up Devender Kumar’s Asian Para Games gold medal, Devender in his Team India jersey, in front of the gym’s congratulations banner" width="1073" height="1317" loading="lazy" /><figcaption>Me with Devender and his gold, back home in Satnali.</figcaption></figure>
-        <div class="pride__text">
-          <h2 id="pride-h">A gold medal started on this floor.</h2>
-          <p>Devender Kumar trained here with me. In 2026 he won discus gold at the Asian Para Games in Japan, and when he came home, Satnali’s welcome rally ended right here at the gym.</p>
-          <div class="medal"><div><b>Gold</b>Discus throw</div><div><b>Asian Para Games</b>Japan, 2026</div></div>
-          <figure class="pride__news"><img src={img("devender-news-640.webp")} {...ph("img/devender-news")} srcset={`${img("devender-news-640.webp")} 640w, ${img("devender-news-1080.webp")} 1080w`} sizes="(max-width: 56rem) 70vw, 20vw" alt="Hindi newspaper report on Satnali’s welcome rally for Devender Kumar, which ended at The Power Zone Gym" width="1080" height="886" loading="lazy" /><figcaption>Local paper, 12 November 2026</figcaption></figure>
-        </div>
-      </div>
-    </section>
-
-    <div class="ticker" aria-hidden="true"><div class="ticker__track" data-ticker>{Array.from({ length: 8 }, (_, i) => <span class={i % 2 ? "o" : ""}>{i % 2 ? "Workout hojaye" : "Satnali, Haryana"}</span>)}</div></div>
 
     <section class="sec coach" id="coach" aria-labelledby="coach-h">
       <div class="wrap coach__grid">
@@ -494,6 +500,32 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         </div>
       </div>
     </section>
+
+    <section class="pride" aria-labelledby="pride-h">
+      <div class="pride__bg" aria-hidden="true"><img src={img("devender-medal-640.webp")} {...ph("img/devender-medal")} alt="" width="1073" height="1317" loading="lazy" data-band /></div>
+      <div class="wrap pride__in">
+        <figure class="pride__photo"><img src={img("devender-medal-1080.webp")} {...ph("img/devender-medal")} srcset={`${img("devender-medal-640.webp")} 640w, ${img("devender-medal-1080.webp")} 1073w`} sizes="(max-width: 56rem) 92vw, 40vw" alt="Vikash Kumar holding up Devender Kumar’s Asian Para Games gold medal, Devender in his Team India jersey, in front of the gym’s congratulations banner" width="1073" height="1317" loading="lazy" /><figcaption>Me with Devender and his gold, back home in Satnali.</figcaption></figure>
+        <div class="pride__text">
+          <h2 id="pride-h">A gold medal started on this floor.</h2>
+          <p>Devender Kumar trained here with me. In 2026 he won discus gold at the Asian Para Games in Japan, and when he came home, Satnali’s welcome rally ended right here at the gym.</p>
+          <div class="medal"><div><b>Gold</b>Discus throw</div><div><b>Asian Para Games</b>Japan, 2026</div></div>
+          <figure class="pride__news"><img src={img("devender-news-640.webp")} {...ph("img/devender-news")} srcset={`${img("devender-news-640.webp")} 640w, ${img("devender-news-1080.webp")} 1080w`} sizes="(max-width: 56rem) 70vw, 20vw" alt="Hindi newspaper report on Satnali’s welcome rally for Devender Kumar, which ended at The Power Zone Gym" width="1080" height="886" loading="lazy" /><figcaption>Local paper, 12 November 2026</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec reviews" id="reviews" aria-labelledby="rev-h">
+      <div class="wrap">
+        <div class="sec__head"><h2 id="rev-h">What members say</h2><p>Every review on Google Maps is five stars. <a href={REVIEWS} target="_blank" rel="noopener">Read them on Google</a></p></div>
+        <ul class="revs">
+          {reviews.map(r => (
+            <li><figure><p class="revs__stars" role="img" aria-label="5 out of 5 stars">★★★★★</p><blockquote><p>{r.text}</p></blockquote><figcaption>{r.name}, on Google</figcaption></figure></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true"><div class="ticker__track" data-ticker>{Array.from({ length: 8 }, (_, i) => <span class={i % 2 ? "o" : ""}>{i % 2 ? "Workout hojaye" : "Satnali, Haryana"}</span>)}</div></div>
 
     <section class="sec" id="programs" aria-labelledby="prog-h">
       <div class="wrap">
@@ -570,15 +602,6 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       </div>
     </section>
 
-    <section class="sec faq" id="faq" aria-labelledby="faq-h">
-      <div class="wrap faq__grid">
-        <h2 id="faq-h">Questions</h2>
-        <div class="faq__list">
-          {faqs.map(([q, a]) => (<details><summary><h3>{q}</h3><span class="faq__x" aria-hidden="true"></span></summary><p>{a}</p></details>))}
-        </div>
-      </div>
-    </section>
-
     <section class="sec ig" id="instagram" aria-labelledby="ig-h">
       <div class="wrap ig__head">
         <h2 id="ig-h">On Instagram</h2>
@@ -596,6 +619,15 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
             </li>
           )))}
         </ul>
+      </div>
+    </section>
+
+    <section class="sec faq" id="faq" aria-labelledby="faq-h">
+      <div class="wrap faq__grid">
+        <h2 id="faq-h">Questions</h2>
+        <div class="faq__list">
+          {faqs.map(([q, a]) => (<details><summary><h3>{q}</h3><span class="faq__x" aria-hidden="true"></span></summary><p>{a}</p></details>))}
+        </div>
       </div>
     </section>
 
