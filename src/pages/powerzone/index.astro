@@ -1,8 +1,16 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
 import posts from '../../sites/powerzone/ig.json';
+import lqip from "../../sites/powerzone/lqip.json";
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const img = (n: string) => `${base}/powerzone/img/${n}`;
+const ph = (k: string) => ({ style: `background-image:${(lqip as Record<string, string>)[k]}`, "data-ph": "", decoding: "async" as const });
+const floor = [
+  { k: "cardio", src: "cardio-1080.webp", srcset: `${img("cardio-640.webp")} 640w, ${img("cardio-1080.webp")} 1080w`, w: 1080, h: 1919, cap: "Treadmills by the turf lane", alt: "Treadmill on the Power Zone floor, with the turf lane and window curtains behind it" },
+  { k: "bench", src: "bench-720.webp", srcset: `${img("bench-640.webp")} 640w, ${img("bench-720.webp")} 720w`, w: 720, h: 1280, cap: "Benches and plate-loaded machines", alt: "Plate-loaded bench machines in a row along the gym wall" },
+  { k: "dumbbells", src: "dumbbells-720.webp", srcset: `${img("dumbbells-640.webp")} 640w, ${img("dumbbells-720.webp")} 720w`, w: 720, h: 1280, cap: "The dumbbell rack", alt: "Dumbbell rack and kettlebells on the rubber floor" },
+  { k: "tyre", src: "tyre-1080.webp", srcset: `${img("tyre-640.webp")} 640w, ${img("tyre-1080.webp")} 1080w`, w: 1080, h: 1919, cap: "Tyre and sledgehammer", alt: "Large training tyre with a sledgehammer leaning on it" },
+];
 const PHONE = '919587838873';
 const wa = (t: string) => `https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`;
 const TRIAL = wa('Hi Vikash, I would like to book a free trial at Power Zone. What time suits?');
@@ -82,7 +90,6 @@ const plans = [
   <link rel="icon" href={`${base}/powerzone/icon-192.png`} sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href={`${base}/powerzone/apple-touch-icon.png`} />
   <link rel="sitemap" type="application/xml" href={`${base}/powerzone/sitemap.xml`} />
-  <link rel="preload" as="image" href={img('cardio-1080.webp')} imagesrcset={`${img('cardio-640.webp')} 640w, ${img('cardio-1080.webp')} 1080w, ${img('cardio-1351.webp')} 1351w`} imagesizes="(max-width: 48rem) 100vw, 30vw" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_IN" />
   <meta property="og:site_name" content="The Power Zone Gym, Satnali" />
@@ -248,6 +255,12 @@ const plans = [
     .prog .ic { color: var(--mute); align-self: center; transition: transform .35s var(--ease), color .3s; }
     .prog a:hover h3, .prog a:focus-visible h3 { color: var(--gold); transform: translateX(.35rem); }
     .prog a:hover .ic { color: var(--gold); transform: translateX(.25rem); }
+    img[data-ph] { background-size: cover; background-position: center; background-repeat: no-repeat; }
+    .floor__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.75rem, 1.5vw, 1.25rem); }
+    .floor__grid figure { margin: 0; display: grid; gap: .75rem; }
+    .floor__grid img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 4px; filter: saturate(.85) contrast(1.05); }
+    .floor__grid figcaption { color: var(--mute); font-size: .9375rem; }
+    @media (max-width: 48rem) { .floor__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .peek { position: fixed; left: 0; top: 0; z-index: 5; width: 17rem; aspect-ratio: 4 / 5; pointer-events: none; opacity: 0; overflow: clip; border-radius: 4px; box-shadow: 0 30px 60px var(--shade); }
     .peek img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.8) contrast(1.05); }
     @media (max-width: 48rem) { .prog a, .prog div.row { grid-template-columns: minmax(0, 1fr) auto; } .prog p { grid-column: 1 / -1; grid-row: 2; } }
@@ -423,7 +436,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           {slides.map((sl, i) => (<li><button type="button" data-go={i} aria-label={`Headline ${i + 1}: ${sl.label}`} aria-pressed={i === 0 ? "true" : "false"}><span class="idx__n">{String(i + 1).padStart(2, "0")}</span><span class="idx__l">{sl.label}</span><span class="idx__bar"><i data-bar></i></span></button></li>))}
         </ol>
       </div>
-      <div class="film" data-stage aria-hidden="true">
+      <div class="film" data-stage aria-hidden="true" style={`background-image:${(lqip as Record<string, string>)["film/gym-poster"]}`}>
         <video data-film muted playsinline loop preload="auto" poster={`${base}/powerzone/film/gym-poster.webp`} width="1280" height="720">
           <source src={`${base}/powerzone/film/gym.mp4`} type="video/mp4" />
         </video>
@@ -433,14 +446,14 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     </section>
 
     <section class="pride" aria-labelledby="pride-h">
-      <div class="pride__bg" aria-hidden="true"><img src={img("devender-medal-640.webp")} alt="" width="1073" height="1317" loading="lazy" data-band /></div>
+      <div class="pride__bg" aria-hidden="true"><img src={img("devender-medal-640.webp")} {...ph("img/devender-medal")} alt="" width="1073" height="1317" loading="lazy" data-band /></div>
       <div class="wrap pride__in">
-        <figure class="pride__photo"><img src={img("devender-medal-1080.webp")} srcset={`${img("devender-medal-640.webp")} 640w, ${img("devender-medal-1080.webp")} 1073w`} sizes="(max-width: 56rem) 92vw, 40vw" alt="Vikash Kumar holding up Devender Kumar’s Asian Para Games gold medal, Devender in his Team India jersey, in front of the gym’s congratulations banner" width="1073" height="1317" loading="lazy" /><figcaption>Me with Devender and his gold, back home in Satnali.</figcaption></figure>
+        <figure class="pride__photo"><img src={img("devender-medal-1080.webp")} {...ph("img/devender-medal")} srcset={`${img("devender-medal-640.webp")} 640w, ${img("devender-medal-1080.webp")} 1073w`} sizes="(max-width: 56rem) 92vw, 40vw" alt="Vikash Kumar holding up Devender Kumar’s Asian Para Games gold medal, Devender in his Team India jersey, in front of the gym’s congratulations banner" width="1073" height="1317" loading="lazy" /><figcaption>Me with Devender and his gold, back home in Satnali.</figcaption></figure>
         <div class="pride__text">
           <h2 id="pride-h">A gold medal started on this floor.</h2>
           <p>Devender Kumar trained here with me. In 2026 he won discus gold at the Asian Para Games in Japan, and when he came home, Satnali’s welcome rally ended right here at the gym.</p>
           <div class="medal"><div><b>Gold</b>Discus throw</div><div><b>Asian Para Games</b>Japan, 2026</div></div>
-          <figure class="pride__news"><img src={img("devender-news-640.webp")} srcset={`${img("devender-news-640.webp")} 640w, ${img("devender-news-1080.webp")} 1080w`} sizes="(max-width: 56rem) 70vw, 20vw" alt="Hindi newspaper report on Satnali’s welcome rally for Devender Kumar, which ended at The Power Zone Gym" width="1080" height="886" loading="lazy" /><figcaption>Local paper, 12 November 2026</figcaption></figure>
+          <figure class="pride__news"><img src={img("devender-news-640.webp")} {...ph("img/devender-news")} srcset={`${img("devender-news-640.webp")} 640w, ${img("devender-news-1080.webp")} 1080w`} sizes="(max-width: 56rem) 70vw, 20vw" alt="Hindi newspaper report on Satnali’s welcome rally for Devender Kumar, which ended at The Power Zone Gym" width="1080" height="886" loading="lazy" /><figcaption>Local paper, 12 November 2026</figcaption></figure>
         </div>
       </div>
     </section>
@@ -449,7 +462,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
     <section class="sec coach" id="coach" aria-labelledby="coach-h">
       <div class="wrap coach__grid">
-        <div class="coach__pic"><img src={img('vikash-1080.webp')} srcset={`${img('vikash-640.webp')} 640w, ${img('vikash-1080.webp')} 1080w`} sizes="(max-width: 56rem) 100vw, 45vw" alt="Vikash Kumar training on the Power Zone floor" width="1080" height="1300" loading="lazy" data-parallax /></div>
+        <div class="coach__pic"><img src={img('vikash-1080.webp')} {...ph("img/vikash")} srcset={`${img('vikash-640.webp')} 640w, ${img('vikash-1080.webp')} 1080w`} sizes="(max-width: 56rem) 100vw, 45vw" alt="Vikash Kumar training on the Power Zone floor" width="1080" height="1300" loading="lazy" data-parallax /></div>
         <div class="coach__body">
           <h2 id="coach-h">Vikash Kumar</h2>
           <p class="coach__role">Owner and certified personal trainer</p>
@@ -475,7 +488,18 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
             </li>
           ))}
         </ul>
-        <div class="peek" aria-hidden="true" data-peek><img src={img('dumbbells-640.webp')} alt="" /></div>
+        <div class="peek" aria-hidden="true" data-peek><img src={img("dumbbells-640.webp")} alt="" loading="lazy" decoding="async" /></div>
+      </div>
+    </section>
+
+    <section class="sec floor" id="floor" aria-labelledby="floor-h">
+      <div class="wrap">
+        <div class="sec__head"><h2 id="floor-h">The floor</h2><p>This is where you will train. Come and see it for yourself.</p></div>
+        <ul class="floor__grid">
+          {floor.map(p => (
+            <li><figure><img src={img(p.src)} srcset={p.srcset} sizes="(max-width: 48rem) 46vw, 22vw" alt={p.alt} width={p.w} height={p.h} loading="lazy" {...ph(`img/${p.k}`)} /><figcaption>{p.cap}</figcaption></figure></li>
+          ))}
+        </ul>
       </div>
     </section>
 
@@ -557,7 +581,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           {[0, 1].map(copy => posts.map(p => (
             <li class={copy ? "ig__dup" : ""} aria-hidden={copy ? "true" : undefined}>
               <a class="igc" href={p.url} target="_blank" rel="noopener" tabindex={copy ? -1 : undefined}>
-                <img src={`${base}/powerzone/ig/${p.id}.webp`} alt={p.alt} width="360" height="640" loading="lazy" />
+                <img src={`${base}/powerzone/ig/${p.id}.webp`} {...ph(`ig/${p.id}`)} alt={p.alt} width="360" height="640" loading="lazy" />
                 {p.kind === "video" && <span class="igc__play" aria-hidden="true"><svg class="ic"><use href="#i-play" /></svg></span>}
                 <span class="igc__tag">{p.kind === "video" ? "Reel" : "Photo"}</span>
               </a>
