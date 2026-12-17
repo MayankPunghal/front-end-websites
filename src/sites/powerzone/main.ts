@@ -59,34 +59,63 @@ if (peek && list && matchMedia('(hover: hover) and (min-width: 48.01rem)').match
   gsap.set(peek, { scale: .92 });
 }
 
-// ---- hero photos: crossfade every 6 s with a progress bar; under reduced motion they only change on click ----
-{
-  const slides = [...document.querySelectorAll<HTMLElement>('[data-slide]')], btns = [...document.querySelectorAll<HTMLButtonElement>('[data-go]')];
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cur = 0, run: gsap.core.Tween | undefined;
-  const bar = () => {
-    if (still) return;
-    run?.kill(); gsap.set('[data-bar]', { scaleX: 0 });
-    run = gsap.fromTo(btns[cur].querySelector('[data-bar]'), { scaleX: 0 }, { scaleX: 1, duration: 6, ease: 'none', onComplete: () => go((cur + 1) % slides.length) });
-  };
-  const go = (n: number) => {
-    if (n !== cur) {
-      const a = slides[cur], b = slides[n];
-      b.classList.add('is-on');
-      if (still) a.classList.remove('is-on');
-      else {
-        gsap.set(b, { zIndex: 1 }); gsap.set(a, { zIndex: 0 });
-        gsap.fromTo(b, { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'power2.inOut', onComplete: () => { a.classList.remove('is-on'); gsap.set(a, { opacity: 0 }); } });
-        gsap.fromTo(b.querySelector('img'), { scale: 1.14 }, { scale: 1, duration: 7.4, ease: 'power1.out' });
-      }
-      btns.forEach((x, i) => x.setAttribute('aria-pressed', String(i === n)));
-      cur = n;
-    }
-    bar();
-  };
-  btns.forEach((x, i) => x.addEventListener('click', () => go(i)));
-  if (slides.length > 1) setTimeout(bar, still ? 0 : 1600);
+// ---- hero: each photo brings its own headline. Letters fly out, the next photo wipes in, the new letters rise. ----
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const split = (el: HTMLElement) => {
+  // words stay whole (inline-block, nowrap); every letter becomes its own span
+  const walk = (n: Node) => [...n.childNodes].forEach(c => {
+    if (c.nodeType !== 3) return walk(c);
+    const frag = document.createDocumentFragment();
+    (c.textContent || '').split(/(\s+)/).forEach(w => {
+      if (!w) return;
+      if (/^\s+$/.test(w)) return frag.append(w);
+      const ws = document.createElement('span'); ws.className = 'w';
+      [...w].forEach(ch => { const cs = document.createElement('span'); cs.className = 'c'; cs.textContent = ch; ws.append(cs); });
+      frag.append(ws);
+    });
+    c.replaceWith(frag);
+  });
+  walk(el);
+};
+const heads = [...document.querySelectorAll<HTMLElement>('[data-head]')], ledes = [...document.querySelectorAll<HTMLElement>('[data-lede]')];
+const slides = [...document.querySelectorAll<HTMLElement>('[data-slide]')], btns = [...document.querySelectorAll<HTMLButtonElement>('[data-go]')];
+const num = document.querySelector<HTMLElement>('[data-num]');
+if (!still) heads.forEach(split);
+let cur = 0, busy = false, run: gsap.core.Tween | undefined;
+const bar = () => {
+  if (still) return;
+  run?.kill(); gsap.set('[data-bar]', { scaleX: 0 });
+  run = gsap.fromTo(btns[cur].querySelector('[data-bar]'), { scaleX: 0 }, { scaleX: 1, duration: 7, ease: 'none', onComplete: () => go((cur + 1) % slides.length) });
+};
+const swap = (list: HTMLElement[], n: number) => list.forEach((el, i) => el.classList.toggle('is-on', i === n));
+function go(n: number) {
+  if (n === cur || busy) return bar();
+  const from = cur; cur = n;
+  btns.forEach((x, i) => x.setAttribute('aria-pressed', String(i === n)));
+  if (still) { swap(slides, n); swap(heads, n); swap(ledes, n); if (num) num.textContent = String(n + 1).padStart(2, '0'); return; }
+  busy = true;
+  const outC = heads[from].querySelectorAll('.c'), inC = heads[n].querySelectorAll('.c');
+  const tl = gsap.timeline({ onComplete: () => { busy = false; bar(); } });
+  // out: letters woosh up and away, leaning into the motion
+  tl.to(outC, { yPercent: -140, xPercent: 40, rotate: -12, opacity: 0, filter: 'blur(6px)', duration: .6, ease: 'power3.in', stagger: { each: .018, from: 'start' } }, 0)
+    .to(ledes[from], { y: -24, opacity: 0, duration: .45, ease: 'power2.in' }, .05)
+    .add(() => { swap(heads, n); swap(ledes, n); }, .62)
+    // photo: the new one wipes in from the right while the old one slides back
+    .add(() => slides[n].classList.add('is-on'), .25)
+    .fromTo(slides[n], { clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0%)', duration: 1.15, ease: 'expo.inOut' }, .25)
+    .fromTo(slides[n].querySelector('img'), { scale: 1.3, xPercent: 12 }, { scale: 1, xPercent: 0, duration: 1.6, ease: 'expo.out' }, .3)
+    .to(slides[from].querySelector('img'), { xPercent: -14, scale: 1.08, duration: 1.15, ease: 'expo.inOut' }, .25)
+    .add(() => { slides[from].classList.remove('is-on'); gsap.set(slides[from], { clearProps: 'clipPath' }); gsap.set(slides[from].querySelector('img'), { clearProps: 'transform' }); }, 1.45)
+    // number rolls
+    .to(num, { yPercent: -110, opacity: 0, duration: .35, ease: 'power2.in' }, .25)
+    .add(() => { if (num) num.textContent = String(n + 1).padStart(2, '0'); }, .6)
+    .fromTo(num, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .6, ease: 'expo.out' }, .6)
+    // in: letters rise from below with a slight tilt, word by word
+    .fromTo(inC, { yPercent: 130, xPercent: -20, rotate: 10, opacity: 0, filter: 'blur(6px)' }, { yPercent: 0, xPercent: 0, rotate: 0, opacity: 1, filter: 'blur(0px)', duration: 1, ease: 'expo.out', stagger: .024 }, .62)
+    .fromTo(ledes[n], { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'expo.out' }, .9);
 }
+btns.forEach((x, i) => x.addEventListener('click', () => go(i)));
+if (slides.length > 1) setTimeout(bar, still ? 0 : 2200);
 
 // ---- instagram row: scroll, swipe or drag it sideways; with motion allowed it also drifts on its own and loops ----
 {
@@ -135,19 +164,28 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
   // the one authored moment: the hero assembles
   const intro = gsap.timeline({ defaults: { ease: 'expo.out' } });
-  intro.from('.hero h1 .ln > span', { yPercent: 105, duration: 1.2, stagger: .12 })
-    .from('.slide.is-on img', { scale: 1.25, duration: 2.4, ease: 'expo.out' }, 0)
+  intro.from('[data-stage]', { clipPath: 'inset(0 0 0 100%)', duration: 1.4, ease: 'expo.inOut' })
+    .from('.slide.is-on img', { scale: 1.35, xPercent: 10, duration: 2, ease: 'expo.out' }, .2)
+    .from('.hx__h.is-on .c', { yPercent: 130, xPercent: -20, rotate: 10, opacity: 0, filter: 'blur(6px)', duration: 1.1, stagger: .03 }, .35)
+    .from('.hero__lede.is-on', { y: 24, opacity: 0, duration: .9 }, .8)
+    .from('.stage__num, .stage__addr', { y: 20, opacity: 0, duration: .8, stagger: .1 }, .9)
     .from('[data-status], [data-hero-fade]', { y: 18, opacity: 0, duration: .9, stagger: .08 }, .45);
 
   // hero photos drift apart as the page scrolls
   const mm = gsap.matchMedia();
   mm.add('(min-width: 48.01rem)', () => {
-    gsap.to('[data-slides]', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero h1', { yPercent: 30, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('[data-slides]', { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('[data-heads]', { yPercent: -25, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    // the photo leans toward the pointer
+    const st = document.querySelector<HTMLElement>('[data-stage]');
+    if (st && matchMedia('(hover: hover)').matches) {
+      const px = gsap.quickTo('[data-slides]', 'x', { duration: 1, ease: 'power3' }), py = gsap.quickTo('[data-heads]', 'x', { duration: 1.2, ease: 'power3' });
+      document.querySelector('.hero')!.addEventListener('pointermove', e => { const r = (e as PointerEvent).clientX / innerWidth - .5; px(r * -24); py(r * 14); });
+    }
 
   });
   mm.add('(max-width: 48rem)', () => {
-    gsap.to('[data-slides]', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('[data-slides]', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   });
 
   // the medal band drifts behind its text (the same device as the hero photos)

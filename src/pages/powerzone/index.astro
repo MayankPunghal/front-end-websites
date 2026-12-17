@@ -12,9 +12,9 @@ const PT = wa('Hi Vikash, I would like to ask about personal training at Power Z
 const MAP = 'https://www.google.com/maps/search/?api=1&query=The+Power+Zone+Gym+Satnali';
 const IG = 'https://www.instagram.com/the_powerzone_gym_satnali/';
 const slides = [
-  { src: "cardio-1351.webp", srcset: `${img("cardio-640.webp")} 640w, ${img("cardio-1080.webp")} 1080w, ${img("cardio-1351.webp")} 1351w`, w: 1351, h: 2400, pos: "50% 62%", label: "The floor", alt: "Treadmill by the window on the Power Zone floor" },
-  { src: "tyre-1351.webp", srcset: `${img("tyre-640.webp")} 640w, ${img("tyre-1080.webp")} 1080w, ${img("tyre-1351.webp")} 1351w`, w: 1351, h: 2400, pos: "50% 70%", label: "Conditioning", alt: "Tractor tyre and sledgehammer for conditioning work" },
-  { src: "vikash-1080.webp", srcset: `${img("vikash-640.webp")} 640w, ${img("vikash-1080.webp")} 1080w`, w: 1080, h: 1300, pos: "50% 28%", label: "Your coach", alt: "Vikash Kumar training on the Power Zone floor" },
+  { src: "vikash-1080.webp", srcset: `${img("vikash-640.webp")} 640w, ${img("vikash-1080.webp")} 1080w`, w: 1080, h: 1300, pos: "50% 30%", label: "Your coach", a: "One coach.", b: "Every rep.", lede: "I’m Vikash. I train every member myself.", alt: "Vikash Kumar training on the Power Zone floor" },
+  { src: "cardio-1351.webp", srcset: `${img("cardio-640.webp")} 640w, ${img("cardio-1080.webp")} 1080w, ${img("cardio-1351.webp")} 1351w`, w: 1351, h: 2400, pos: "50% 60%", label: "The floor", a: "Show up.", b: "Lift right.", lede: "I look after every machine here myself. Form first, then weight.", alt: "Treadmill by the window on the Power Zone floor" },
+  { src: "tyre-1351.webp", srcset: `${img("tyre-640.webp")} 640w, ${img("tyre-1080.webp")} 1080w, ${img("tyre-1351.webp")} 1351w`, w: 1351, h: 2400, pos: "50% 68%", label: "Conditioning", a: "Flip it.", b: "Swing it.", lede: "Tyre flips, hammer work and runs for the police and army physical.", alt: "Tractor tyre and sledgehammer for conditioning work" },
 ];
 const programs = [
   { name: 'Strength and muscle', line: 'Barbells, dumbbells, cable stations, and a plan that adds weight week by week.', pic: 'dumbbells-640.webp' },
@@ -102,7 +102,7 @@ const plans = [
   <style is:global>
     /* hallmark · theme: classic premium gym (by request, craft bar: premium Indian gym chains) · signature: hero line EVERY REP. in gold, once · genre modern-minimal
        critique: one coach is the product; real owner photos only, nothing invented
-       waive 38iii: the gold second hero line is the signature and appears once */
+       waive 38iii: the gold second line is the hero signature; each hero photo brings its own two-line head, second line gold */
     :root {
       --ink: #0b0b0a; --ink-2: #141411; --ink-3: #1d1c18; --line: #2c2a25;
       --fg: #f3efe6; --mute: #aaa396; --gold: #d9b04f; --gold-2: #f0cd74; --on-gold: #17120a; --on-gold-mute: #4a3c1c; --on-gold-line: rgb(23 18 10 / .2);
@@ -161,45 +161,47 @@ const plans = [
     @media (max-width: 64rem) { .nav ul { display: none; } }
     @media (max-width: 40rem) { .nav .btn { display: none; } .brand small { display: none; } }
 
-    /* hero: full-bleed photos that crossfade, index on the right */
-    .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: clip; isolation: isolate; background: var(--ink); color: var(--fg); }
-    .hero__slides { position: absolute; inset: 0; z-index: -2; }
-    .slide { position: absolute; inset: 0; margin: 0; }
+    /* hero: text column on ink, photo stage beside it; each photo brings its own headline */
+    .hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); background: var(--ink); color: var(--fg); overflow: clip; }
+    .hero__text { container-type: inline-size; position: relative; z-index: 2; display: grid; align-content: end; gap: 1.6rem; padding: 7.5rem var(--col) clamp(2.5rem, 6svh, 4.5rem) max(var(--gx), calc((100vw - var(--wrap)) / 2 + var(--gx))); }
+    .hx { display: grid; }
+    .hx > * { grid-area: 1 / 1; }
+    .js .hx > :not(.is-on) { visibility: hidden; }
+    .hx__h { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(3rem, 22cqi, 10rem); line-height: .86; font-stretch: 62%; letter-spacing: -.015em; margin: 0; overflow-wrap: break-word; min-width: 0; }
+    .hx__h .ln { display: block; white-space: nowrap; }
+    .hx__h em { font-style: normal; color: var(--gold); }
+    .hx__h .w { display: inline-block; white-space: nowrap; }
+    .hx__h .c { display: inline-block; will-change: transform; }
+    .stage { position: relative; margin: 5.25rem var(--gx) 1.25rem 0; border-radius: 4px; overflow: clip; background: var(--ink-3); isolation: isolate; }
+    .stage__in { position: absolute; inset: -4%; }
+    .slide { position: absolute; inset: 0; margin: 0; overflow: clip; }
     html:not(.js) .slide:not(:first-child) { display: none; }
-    .js .slide:not(.is-on) { opacity: 0; }
-    .slide img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.62) contrast(1.12) saturate(.72); }
-    .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, var(--ink-90) 0%, var(--ink-50) 38%, var(--ink-0) 70%), linear-gradient(0deg, var(--ink) 0%, var(--ink-35) 28%, var(--ink-0) 55%), linear-gradient(180deg, var(--ink-50) 0%, var(--ink-0) 18%); }
-    .hero__side { display: grid; gap: 1.5rem; align-content: end; justify-items: end; }
-    .idx { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; width: min(100%, 17rem); }
-    .idx button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: .2rem 1rem; align-items: baseline; width: 100%; padding: .55rem 0; color: var(--mute); transition: color .3s var(--ease); }
+    .js .slide:not(.is-on) { clip-path: inset(0 0 0 100%); }
+    .slide img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.86) contrast(1.08) saturate(.8); }
+    .stage::after { content: ''; position: absolute; inset: auto 0 0; height: 32%; z-index: 1; pointer-events: none; background: linear-gradient(0deg, var(--ink-60), var(--ink-0)); }
+    .stage__num { position: absolute; left: 1.5rem; bottom: 1.1rem; z-index: 2; margin: 0; display: flex; align-items: baseline; gap: .5rem; font-family: var(--display); font-weight: 800; font-stretch: 62%; line-height: 1; color: var(--fg); }
+    .stage__num span { display: inline-block; font-size: clamp(3rem, 2rem + 3vw, 5.5rem); font-variant-numeric: tabular-nums; }
+    .stage__num small { font-size: 1.25rem; color: var(--fg-2); }
+    .stage__addr { position: absolute; right: 1.5rem; bottom: 1.5rem; z-index: 2; margin: 0; display: inline-flex; align-items: center; gap: .45rem; font-size: .9375rem; color: var(--fg-2); }
+    .idx { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; max-width: 34rem; }
+    .idx button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: .4rem .6rem; align-items: baseline; width: 100%; padding: .5rem 0; color: var(--mute); transition: color .3s var(--ease); }
     .idx button:hover, .idx button[aria-pressed="true"] { color: var(--fg); }
     .idx button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
     .idx__n { font-variant-numeric: tabular-nums; font-size: .875rem; }
-    .idx__l { font-size: 1rem; }
+    .idx__l { font-size: .9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .idx__bar { grid-column: 1 / -1; height: 2px; background: var(--fg-rule); overflow: clip; }
     .idx__bar i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; }
     .idx button[aria-pressed="true"] .idx__bar i { transform: scaleX(1); }
-    .hero__addr { display: inline-flex; align-items: center; gap: .45rem; font-size: .9375rem; color: var(--mute); }
     @media (max-width: 56rem) {
-      .hero::after { background: linear-gradient(180deg, var(--ink-50) 0%, var(--ink-0) 26%, var(--ink-35) 50%, var(--ink) 92%); }
-      .hero__side { justify-items: start; }
-      .idx { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; width: 100%; }
-      .idx__l { font-size: .875rem; }
+      .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; min-height: 0; }
+      .stage { grid-row: 1; height: 44svh; margin: 4.75rem var(--gx) 0; }
+      .hero__text { grid-row: 2; padding: 1.5rem var(--gx) 6.5rem; gap: 1.1rem; }
+      .hx__h { font-size: clamp(3rem, 17cqi, 5.5rem); }
+      .stage__addr { display: none; }
     }
-    @media (max-width: 30rem) {
-      .idx button { grid-template-columns: 1fr; }
-      .idx__l { font-size: .8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    }
-    .hero__in { max-width: var(--wrap); width: 100%; padding-top: 7rem; padding-bottom: clamp(2.5rem, 7svh, 5rem); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem var(--col); align-items: end; }
-    .hero__main { display: grid; gap: 1.5rem; }
-    @media (max-width: 56rem) { .hero__in { grid-template-columns: minmax(0, 1fr); } }
-    .status { display: inline-flex; align-items: center; gap: .55rem; justify-self: start; padding: .45rem .85rem .45rem .7rem; border-radius: 999px; background: var(--ink-2); border: 1px solid var(--line); font-size: .9375rem; font-variant-numeric: tabular-nums; }
+    .status { margin: 0; display: inline-flex; align-items: center; gap: .55rem; justify-self: start; padding: .45rem .85rem .45rem .7rem; border-radius: 999px; background: var(--ink-2); border: 1px solid var(--line); font-size: .9375rem; font-variant-numeric: tabular-nums; }
     .status i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--mute); }
     .status[data-open] i { background: var(--go); }
-    .hero h1 { font-size: clamp(3.75rem, 1rem + 10vw, 11rem); line-height: .84; font-stretch: 62%; letter-spacing: -.015em; }
-    .hero h1 .ln { display: block; overflow: clip; padding-bottom: .04em; }
-    .hero h1 .ln > span { display: block; }
-    .hero h1 em { font-style: normal; color: var(--gold); }
     .hero__lede { max-width: 34rem; font-size: clamp(1.0625rem, 1rem + .35vw, 1.3125rem); color: var(--fg-2); }
     .hero__cta { display: flex; flex-wrap: wrap; gap: .75rem; }
 
@@ -358,7 +360,7 @@ const plans = [
     /* phone action bar */
     .bar { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 40; display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: .5rem; padding: .5rem; border-radius: 999px; background: var(--ink-2); border: 1px solid var(--line); }
     .bar .btn { min-height: 3rem; padding-inline: 1rem; }
-    @media (max-width: 40rem) { .bar { display: grid; } .foot { padding-bottom: 7rem; } .hero__in { padding-bottom: 6.5rem; } }
+    @media (max-width: 40rem) { .bar { display: grid; } .foot { padding-bottom: 7rem; } }
 
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .faq details::details-content { transition: none; } .btn:active { transform: none; } .prog a:hover h3, .prog a:focus-visible h3, .prog a:hover .ic { transform: none; } }
   </style>
@@ -404,27 +406,32 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-h">
-      <div class="hero__slides" data-slides>
-        {slides.map((sl, i) => (
-          <figure class={`slide${i === 0 ? " is-on" : ""}`} data-slide><img src={img(sl.src)} srcset={sl.srcset} sizes="100vw" alt={sl.alt} width={sl.w} height={sl.h} {...(i === 0 ? { fetchpriority: "high" } : { loading: "lazy" })} style={`object-position:${sl.pos}`} /></figure>
-        ))}
+      <div class="hero__text">
+        <p class="status" data-status><i aria-hidden="true"></i><span>Open Monday to Saturday, 5 AM to 10 PM</span></p>
+        <div class="hx" data-heads>
+          {slides.map((sl, i) => i === 0
+            ? <h1 id="hero-h" class="hx__h is-on" data-head><span class="ln">{sl.a}</span> <span class="ln"><em>{sl.b}</em></span></h1>
+            : <p class="hx__h" aria-hidden="true" data-head><span class="ln">{sl.a}</span> <span class="ln"><em>{sl.b}</em></span></p>)}
+        </div>
+        <div class="hx hx--lede">
+          {slides.map((sl, i) => <p class={`hero__lede${i === 0 ? " is-on" : ""}`} aria-hidden={i ? "true" : undefined} data-lede>{sl.lede}</p>)}
+        </div>
+        <div class="hero__cta" data-hero-fade>
+          <a class="btn btn--gold" href={TRIAL} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa" /></svg>Book a free trial on WhatsApp</a>
+          <a class="btn btn--line" href="tel:+919587838873"><svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg>Call 95878 38873</a>
+        </div>
+        <ol class="idx" aria-label="Photos" data-hero-fade>
+          {slides.map((sl, i) => (<li><button type="button" data-go={i} aria-label={`Photo ${i + 1}: ${sl.label}`} aria-pressed={i === 0 ? "true" : "false"}><span class="idx__n">{String(i + 1).padStart(2, "0")}</span><span class="idx__l">{sl.label}</span><span class="idx__bar"><i data-bar></i></span></button></li>))}
+        </ol>
       </div>
-      <div class="wrap hero__in">
-        <div class="hero__main">
-          <p class="status" data-status><i aria-hidden="true"></i><span>Open Monday to Saturday, 5 AM to 10 PM</span></p>
-          <h1 id="hero-h"><span class="ln"><span>One coach.</span></span><span class="ln"><span><em>Every rep.</em></span></span></h1>
-          <p class="hero__lede" data-hero-fade>I’m Vikash. I train every member myself.</p>
-          <div class="hero__cta" data-hero-fade>
-            <a class="btn btn--gold" href={TRIAL} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa" /></svg>Book a free trial on WhatsApp</a>
-            <a class="btn btn--line" href="tel:+919587838873"><svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg>Call 95878 38873</a>
-          </div>
+      <div class="stage" data-stage>
+        <div class="stage__in" data-slides>
+          {slides.map((sl, i) => (
+            <figure class={`slide${i === 0 ? " is-on" : ""}`} data-slide><img src={img(sl.src)} srcset={sl.srcset} sizes="(max-width: 56rem) 100vw, 55vw" alt={sl.alt} width={sl.w} height={sl.h} {...(i === 0 ? { fetchpriority: "high" } : { loading: "lazy" })} style={`object-position:${sl.pos}`} /></figure>
+          ))}
         </div>
-        <div class="hero__side" data-hero-fade>
-          <ol class="idx" aria-label="Photos">
-            {slides.map((sl, i) => (<li><button type="button" data-go={i} aria-label={`Photo ${i + 1}: ${sl.label}`} aria-pressed={i === 0 ? "true" : "false"}><span class="idx__n">{String(i + 1).padStart(2, "0")}</span><span class="idx__l">{sl.label}</span><span class="idx__bar"><i data-bar></i></span></button></li>))}
-          </ol>
-          <p class="hero__addr"><svg class="ic" aria-hidden="true"><use href="#i-pin" /></svg>Mahendragarh Road, near Tata Motors, Satnali</p>
-        </div>
+        <p class="stage__num" aria-hidden="true"><span data-num>01</span><small>/ 03</small></p>
+        <p class="stage__addr"><svg class="ic" aria-hidden="true"><use href="#i-pin" /></svg>Mahendragarh Road, near Tata Motors, Satnali</p>
       </div>
     </section>
 
