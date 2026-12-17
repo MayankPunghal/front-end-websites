@@ -380,7 +380,7 @@ const plans = [
     .igc__play { position: absolute; top: 50%; left: 50%; translate: -50% -50%; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--ink-60); color: var(--fg); border: 1px solid var(--fg-line); }
     .igc__play .ic { width: 1.25rem; height: 1.25rem; margin-left: 2px; }
     .igc__tag { position: absolute; left: .75rem; bottom: .75rem; padding: .25rem .6rem; border-radius: 999px; background: var(--ink-90); color: var(--fg); font-size: .8125rem; }
-    .iglink { display: inline-flex; align-items: center; gap: .5rem; }
+    .iglink, .visit__grid .iglink { display: inline-flex; align-items: center; gap: .5rem; }
     @media (prefers-reduced-motion: reduce) { .ig__dup { display: none; } .floor__dup { display: none; } .igc, .igc img { transition: none; } .igc:hover, .igc:focus-visible { transform: none; } }
 
     /* visit */
@@ -432,6 +432,11 @@ const plans = [
       .visit__grid h3 { font-size: 1.125rem; margin-bottom: .25rem; }
       .visit__grid a { padding-block: .45rem; }
       .visit__map { display: none; }
+      .slots { border: 1px solid var(--on-gold-line); }
+      .slot { padding: 1.25rem; }
+      .idx { gap: .75rem; }
+      .idx__n { display: none; }
+      .visit__grid h3 { margin-bottom: .5rem; }
       .coach__pic img { height: 46svh; }
       .ticks li { padding-block: .6rem; }
       #programs .sec__head p, #plans .sec__head p { display: none; }
@@ -681,7 +686,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <div><h3>Contact</h3><ul>
             <li><a href="tel:+919587838873">+91 95878 38873</a> (calls and WhatsApp)</li>
             <li><a href="tel:+918949229685">+91 89492 29685</a></li>
-            <li><a class="iglink" href={IG} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-ig" /></svg>Instagram: @the_powerzone_gym_satnali</a></li>
+            <li><a class="iglink" href={IG} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-ig" /></svg><span class="sr">Instagram: </span>@the_powerzone_gym_satnali</a></li>
           </ul></div>
           <div><h3>On Google</h3><p>Rated 5.0 from 5 reviews. <a href={MAP} target="_blank" rel="noopener">Read them on Google Maps</a></p></div>
         </div>
