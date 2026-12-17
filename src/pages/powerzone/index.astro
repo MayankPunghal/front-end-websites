@@ -161,7 +161,7 @@ const plans = [
     @media (max-width: 64rem) { .nav ul { display: none; } }
     @media (max-width: 40rem) { .nav .btn { display: none; } .brand small { display: none; } }
 
-    /* hero: text column on ink, photo stage beside it; each photo brings its own headline */
+    /* hero: a blurred fly-through of the gym fills the frame; headlines rotate over it */
     .hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); background: var(--ink); color: var(--fg); overflow: clip; }
     .hero__text { container-type: inline-size; position: relative; z-index: 2; display: grid; align-content: end; gap: 1.6rem; padding: 7.5rem var(--col) clamp(2.5rem, 6svh, 4.5rem) max(var(--gx), calc((100vw - var(--wrap)) / 2 + var(--gx))); }
     .hx { display: grid; }
@@ -172,17 +172,13 @@ const plans = [
     .hx__h em { font-style: normal; color: var(--gold); }
     .hx__h .w { display: inline-block; white-space: nowrap; }
     .hx__h .c { display: inline-block; will-change: transform; }
-    .stage { position: relative; margin: 5.25rem var(--gx) 1.25rem 0; border-radius: 4px; overflow: clip; background: var(--ink-3); isolation: isolate; }
-    .stage__in { position: absolute; inset: -4%; }
-    .slide { position: absolute; inset: 0; margin: 0; overflow: clip; }
-    html:not(.js) .slide:not(:first-child) { display: none; }
-    .js .slide:not(.is-on) { clip-path: inset(0 0 0 100%); }
-    .slide img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.86) contrast(1.08) saturate(.8); }
-    .stage::after { content: ''; position: absolute; inset: auto 0 0; height: 32%; z-index: 1; pointer-events: none; background: linear-gradient(0deg, var(--ink-60), var(--ink-0)); }
-    .stage__num { position: absolute; left: 1.5rem; bottom: 1.1rem; z-index: 2; margin: 0; display: flex; align-items: baseline; gap: .5rem; font-family: var(--display); font-weight: 800; font-stretch: 62%; line-height: 1; color: var(--fg); }
+    .film { position: absolute; inset: -3%; z-index: 0; background: var(--ink-3); }
+    .film video { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85) contrast(1.05) brightness(.82); }
+    .film::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ink-90) 0%, var(--ink-60) 38%, var(--ink-0) 75%), linear-gradient(0deg, var(--ink-60), var(--ink-0) 40%), linear-gradient(180deg, var(--ink-60), var(--ink-0) 20%); }
+    .stage__num { position: absolute; right: max(var(--gx), calc((100vw - var(--wrap)) / 2 + var(--gx))); bottom: 3.5rem; z-index: 2; margin: 0; display: flex; align-items: baseline; gap: .5rem; font-family: var(--display); font-weight: 800; font-stretch: 62%; line-height: 1; color: var(--fg); }
     .stage__num span { display: inline-block; font-size: clamp(3rem, 2rem + 3vw, 5.5rem); font-variant-numeric: tabular-nums; }
     .stage__num small { font-size: 1.25rem; color: var(--fg-2); }
-    .stage__addr { position: absolute; right: 1.5rem; bottom: 1.5rem; z-index: 2; margin: 0; display: inline-flex; align-items: center; gap: .45rem; font-size: .9375rem; color: var(--fg-2); }
+    .stage__addr { position: absolute; right: max(var(--gx), calc((100vw - var(--wrap)) / 2 + var(--gx))); bottom: 1.6rem; z-index: 2; margin: 0; display: inline-flex; align-items: center; gap: .45rem; font-size: .9375rem; color: var(--fg-2); }
     .idx { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; max-width: 34rem; }
     .idx button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: .4rem .6rem; align-items: baseline; width: 100%; padding: .5rem 0; color: var(--mute); transition: color .3s var(--ease); }
     .idx button:hover, .idx button[aria-pressed="true"] { color: var(--fg); }
@@ -193,9 +189,11 @@ const plans = [
     .idx__bar i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; }
     .idx button[aria-pressed="true"] .idx__bar i { transform: scaleX(1); }
     @media (max-width: 56rem) {
-      .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; min-height: 0; }
-      .stage { grid-row: 1; height: 44svh; margin: 4.75rem var(--gx) 0; }
-      .hero__text { grid-row: 2; padding: 1.5rem var(--gx) 6.5rem; gap: 1.1rem; }
+      .hero { grid-template-columns: minmax(0, 1fr); }
+      .hero { min-height: 100svh; }
+      .film::after { background: linear-gradient(0deg, var(--ink-90) 0%, var(--ink-60) 55%, var(--ink-0) 100%), linear-gradient(180deg, var(--ink-60), var(--ink-0) 18%); }
+      .hero__text { padding: 6rem var(--gx) 6.5rem; gap: 1.1rem; }
+      .stage__num { display: none; }
       .hx__h { font-size: clamp(3rem, 17cqi, 5.5rem); }
       .stage__addr { display: none; }
     }
@@ -356,6 +354,7 @@ const plans = [
     .foot { padding-block: 2.5rem 7rem; border-top: 1px solid var(--line); color: var(--mute); font-size: .875rem; }
     .foot a { color: var(--fg); padding-block: .6rem; }
     .foot .wrap { align-items: center; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+    .foot__credit { flex-basis: 100%; font-size: .8125rem; }
 
     /* phone action bar */
     .bar { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 40; display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: .5rem; padding: .5rem; border-radius: 999px; background: var(--ink-2); border: 1px solid var(--line); }
@@ -420,19 +419,17 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <a class="btn btn--gold" href={TRIAL} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa" /></svg>Book a free trial on WhatsApp</a>
           <a class="btn btn--line" href="tel:+919587838873"><svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg>Call 95878 38873</a>
         </div>
-        <ol class="idx" aria-label="Photos" data-hero-fade>
-          {slides.map((sl, i) => (<li><button type="button" data-go={i} aria-label={`Photo ${i + 1}: ${sl.label}`} aria-pressed={i === 0 ? "true" : "false"}><span class="idx__n">{String(i + 1).padStart(2, "0")}</span><span class="idx__l">{sl.label}</span><span class="idx__bar"><i data-bar></i></span></button></li>))}
+        <ol class="idx" aria-label="Headlines" data-hero-fade>
+          {slides.map((sl, i) => (<li><button type="button" data-go={i} aria-label={`Headline ${i + 1}: ${sl.label}`} aria-pressed={i === 0 ? "true" : "false"}><span class="idx__n">{String(i + 1).padStart(2, "0")}</span><span class="idx__l">{sl.label}</span><span class="idx__bar"><i data-bar></i></span></button></li>))}
         </ol>
       </div>
-      <div class="stage" data-stage>
-        <div class="stage__in" data-slides>
-          {slides.map((sl, i) => (
-            <figure class={`slide${i === 0 ? " is-on" : ""}`} data-slide><img src={img(sl.src)} srcset={sl.srcset} sizes="(max-width: 56rem) 100vw, 55vw" alt={sl.alt} width={sl.w} height={sl.h} {...(i === 0 ? { fetchpriority: "high" } : { loading: "lazy" })} style={`object-position:${sl.pos}`} /></figure>
-          ))}
-        </div>
-        <p class="stage__num" aria-hidden="true"><span data-num>01</span><small>/ 03</small></p>
-        <p class="stage__addr"><svg class="ic" aria-hidden="true"><use href="#i-pin" /></svg>Mahendragarh Road, near Tata Motors, Satnali</p>
+      <div class="film" data-stage aria-hidden="true">
+        <video data-film muted playsinline loop preload="auto" poster={`${base}/powerzone/film/gym-poster.webp`} width="1280" height="720">
+          <source src={`${base}/powerzone/film/gym.mp4`} type="video/mp4" />
+        </video>
       </div>
+      <p class="stage__num" aria-hidden="true"><span data-num>01</span><small>/ 03</small></p>
+      <p class="stage__addr"><svg class="ic" aria-hidden="true"><use href="#i-pin" /></svg>Mahendragarh Road, near Tata Motors, Satnali</p>
     </section>
 
     <section class="pride" aria-labelledby="pride-h">
@@ -591,7 +588,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     </section>
   </main>
 
-  <footer class="foot"><div class="wrap"><span>© 2026 The Power Zone Gym, Satnali</span><a class="iglink" href={IG} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-ig" /></svg>Follow on Instagram</a><span>Workout hojaye.</span></div></footer>
+  <footer class="foot"><div class="wrap"><span>© 2026 The Power Zone Gym, Satnali</span><a class="iglink" href={IG} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-ig" /></svg>Follow on Instagram</a><span>Workout hojaye.</span><small class="foot__credit">Hero film rendered from 3D models on Sketchfab (CC BY 4.0) by silentsheri, Gerhald, sousinho, XaaH, Chenchanchong and Polyowlstudios.</small></div></footer>
 
   <div class="bar" aria-label="Quick contact">
     <a class="btn btn--line" href="tel:+919587838873"><svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg>Call</a>
