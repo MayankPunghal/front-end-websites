@@ -111,10 +111,10 @@ function go(n: number) {
 btns.forEach((x, i) => x.addEventListener('click', () => go(i)));
 if (heads.length > 1) setTimeout(bar, still ? 0 : 1600);
 
-// ---- instagram row: scroll, swipe or drag it sideways; with motion allowed it also drifts on its own and loops ----
-{
-  const row = document.querySelector<HTMLElement>('[data-igrow]');
-  if (row) {
+// ---- floor strip and instagram row: scroll, swipe or drag them sideways; with motion allowed they also drift on their own and loop ----
+for (const row of document.querySelectorAll<HTMLElement>("[data-igrow]")) {
+  {
+    const speed = Number(row.dataset.speed ?? .5);
     const drift = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     let held = false, idle = 0, x = 0, drag: { x: number; s: number } | null = null, moved = false;
     if (drift) {
@@ -122,7 +122,7 @@ if (heads.length > 1) setTimeout(bar, still ? 0 : 1600);
       const first = row.querySelector<HTMLElement>('li')!, dup = row.querySelector<HTMLElement>('.ig__dup')!;
       const half = () => dup.offsetLeft - parseFloat(getComputedStyle(first).paddingLeft);
       const tick = (t: number) => {
-        if (!held && !drag && t > idle) { x = (x || row.scrollLeft) + .5; if (x >= dup.offsetLeft) x -= half(); row.scrollLeft = x; }
+        if (!held && !drag && t > idle) { x = (x || row.scrollLeft) + speed; if (x >= dup.offsetLeft) x -= half(); row.scrollLeft = x; }
         else x = row.scrollLeft;
         requestAnimationFrame(tick);
       };
