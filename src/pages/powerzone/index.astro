@@ -403,6 +403,44 @@ const plans = [
     .bar .btn { min-height: 3rem; padding-inline: 1rem; }
     @media (max-width: 40rem) { .bar { display: grid; } .foot { padding-bottom: 7rem; } }
 
+    /* phones first: each section reads in about one screen, words sit on or beside their picture */
+    @media (max-width: 48rem) {
+      .sec, .pride { padding-block: 3.5rem; }
+      .sec__head { margin-bottom: 1.75rem; gap: .75rem; }
+      .sec__head p, .pride__text p, .coach__body > p { font-size: 1rem; }
+      h2 { font-size: clamp(2.4rem, 11vw, 3.25rem); }
+      .coach__grid { gap: 0; }
+      .coach__pic img { aspect-ratio: auto; height: 50svh; }
+      .coach__pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--ink-2) 2%, var(--ink-0) 45%); }
+      .coach__body { position: relative; margin-top: -4.5rem; gap: 1rem; }
+      .pride__in { gap: 1.5rem; }
+      .pride__photo img { display: block; width: auto; max-width: 100%; max-height: 40svh; margin-inline: auto; }
+      .pride__news { display: none; }
+      .pride__text { gap: 1rem; }
+      .revs, .plans { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: calc(var(--gx) * -1); padding-inline: var(--gx); scroll-padding-inline: var(--gx); }
+      .revs { gap: 1.25rem; }
+      .revs li { flex: 0 0 84%; scroll-snap-align: start; }
+      .revs li:first-child blockquote p { font-size: 2.75rem; }
+      .plans { gap: .75rem; background: none; border: 0; }
+      .plan { flex: 0 0 78%; scroll-snap-align: start; border: 1px solid var(--line); }
+      .prog a { padding-block: 1rem; gap: .35rem 1rem; }
+      .prog h3 { font-size: 1.5rem; }
+      .prog p { font-size: .9375rem; }
+      .visit h2 { font-size: clamp(2.6rem, 12vw, 3.5rem); }
+      .visit__cta { margin-top: 1.5rem; }
+      .visit__grid { gap: 1.25rem; margin-top: 2rem; padding-top: 1.5rem; }
+      .visit__grid h3 { font-size: 1.125rem; margin-bottom: .25rem; }
+      .visit__grid a { padding-block: .45rem; }
+      .visit__map { display: none; }
+      .coach__pic img { height: 46svh; }
+      .ticks li { padding-block: .6rem; }
+      #programs .sec__head p, #plans .sec__head p { display: none; }
+      .plan__price { font-size: 2.25rem; }
+      .prog a { padding-block: .8rem; }
+      .prog h3 { font-size: 1.35rem; }
+      .plan, .pt { padding: 1.25rem; gap: .6rem; }
+      .pt { margin-top: .75rem; gap: 1rem; }
+    }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .faq details::details-content { transition: none; } .btn:active { transform: none; } .prog a:hover h3, .prog a:focus-visible h3, .prog a:hover .ic { transform: none; } }
   </style>
 </head>

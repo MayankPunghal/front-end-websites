@@ -30,9 +30,9 @@ def mat(name, color, metal=0.0, rough=0.5, emit=0.0, bump=0.0, scale=60.0, alpha
     return m
 
 M = {
-    "frame": mat("Powder coat black", (.018, .018, .02), .35, .38, bump=.15, scale=300),
-    "yellow": mat("Safety yellow", (.85, .62, .03), .1, .35),
-    "chrome": mat("Chrome", (.9, .9, .92), 1, .08),
+    "frame": mat("Powder coat black", (.018, .018, .02), .15, .58, bump=.15, scale=300),
+    "yellow": mat("Safety yellow", (.85, .62, .03), 0, .5),
+    "chrome": mat("Chrome", (.8, .8, .82), 1, .25),
     "steel": mat("Brushed steel", (.6, .6, .62), 1, .3, bump=.3, scale=800),
     "leather": mat("Black leather", (.012, .012, .013), 0, .55, bump=.35, scale=90),
     "redleather": mat("Red leather", (.25, .02, .02), 0, .5, bump=.35, scale=90),
@@ -40,7 +40,7 @@ M = {
     "plate": mat("Bumper plate", (.015, .015, .016), 0, .62, bump=.1, scale=120),
     "belt": mat("Treadmill belt", (.025, .025, .025), 0, .9, bump=.6, scale=400),
     "screen": mat("Console screen", (.05, .25, .6), 0, .1, emit=2.5),
-    "floor": mat("Rubber tiles", (.012, .012, .013), 0, .55, bump=.6, scale=140),
+    "floor": None,  # built below: matte 1.5 ft rubber tiles
     "turf": mat("Turf", (.018, .1, .025), 0, .95, bump=1.5, scale=900),
     "wall": mat("Wall paint", (.46, .44, .41), 0, .85, bump=.15, scale=30),
     "ceiling": mat("Ceiling", (.32, .32, .31), 0, .9),
@@ -56,6 +56,64 @@ M = {
 }
 logo_png = os.path.join(ROOT, "artifacts", "powerzone", "src", "logo.png")
 M["logo"] = mat("Logo", (1, 1, 1), 0, .6, image=logo_png if os.path.exists(logo_png) else None)
+if os.path.exists(logo_png):
+    # keep the original round logo: transparent corners cut out, gold kept true with a little self-light
+    _nt = M["logo"].node_tree; _b = _nt.nodes["Principled BSDF"]; _t = [n for n in _nt.nodes if n.type == "TEX_IMAGE"][0]
+    _t.interpolation = "Cubic"; _nt.links.new(_t.outputs["Alpha"], _b.inputs["Alpha"])
+    _nt.links.new(_t.outputs["Color"], _b.inputs["Emission Color"]); _b.inputs["Emission Strength"].default_value = .35
+    _b.inputs["Roughness"].default_value = .7
+
+def rubber_tiles():
+    # interlocking gym mats: 0.457 m (1.5 ft) squares, matte, faint seams and per-tile tone shifts
+    m = bpy.data.materials.new("Rubber mats"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = .88; b.inputs["Metallic"].default_value = 0
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    br = nt.nodes.new("ShaderNodeTexBrick"); br.offset = 0; br.squash = 1
+    br.inputs["Scale"].default_value = 1; br.inputs["Brick Width"].default_value = .457; br.inputs["Row Height"].default_value = .457
+    br.inputs["Mortar Size"].default_value = .004; br.inputs["Mortar Smooth"].default_value = .3; br.inputs["Bias"].default_value = 0
+    br.inputs["Color1"].default_value = (.010, .010, .011, 1); br.inputs["Color2"].default_value = (.015, .015, .016, 1); br.inputs["Mortar"].default_value = (.004, .004, .004, 1)
+    nt.links.new(tc.outputs["Object"], br.inputs["Vector"])
+    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 260; n.inputs["Detail"].default_value = 10
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.blend_type = "MULTIPLY"; mix.inputs["Factor"].default_value = .35
+    nt.links.new(br.outputs["Color"], mix.inputs["A"]); nt.links.new(n.outputs["Color"], mix.inputs["B"]); nt.links.new(mix.outputs["Result"], b.inputs["Base Color"])
+    h = nt.nodes.new("ShaderNodeMath"); h.operation = "ADD"; nt.links.new(br.outputs["Fac"], h.inputs[0]); nt.links.new(n.outputs["Fac"], h.inputs[1]); h.inputs[1].default_value = 0
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .35; bp.inputs["Distance"].default_value = .003
+    nt.links.new(n.outputs["Fac"], bp.inputs["Height"]); nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
+    bp2 = nt.nodes.new("ShaderNodeBump"); bp2.inputs["Strength"].default_value = .6; bp2.inputs["Distance"].default_value = .004
+    nt.links.new(br.outputs["Fac"], bp2.inputs["Height"]); nt.links.new(bp.outputs["Normal"], bp2.inputs["Normal"]); nt.links.new(bp2.outputs["Normal"], b.inputs["Normal"])
+    return m
+M["floor"] = rubber_tiles()
+
+def gym_look(m, accent=True):
+    # Power Zone machines: matte black powder coat, safety-yellow trim, black upholstery, satin steel rods
+    if not m or not m.use_nodes or m.get("pz"): return
+    m["pz"] = 1
+    nt = m.node_tree; b = nt.nodes.get("Principled BSDF")
+    if not b or "glass" in m.name.lower(): return
+    for k in ("Metallic", "Roughness"):
+        for l in list(b.inputs[k].links): nt.links.remove(l)
+    bc = b.inputs["Base Color"]; metal = b.inputs["Metallic"].default_value
+    yellow = (.85, .62, .03, 1)
+    if bc.is_linked:
+        src = bc.links[0].from_socket
+        sep = nt.nodes.new("ShaderNodeSeparateColor"); sep.mode = "HSV"; nt.links.new(src, sep.inputs["Color"])
+        fac = nt.nodes.new("ShaderNodeMapRange"); fac.inputs["From Min"].default_value = .35; fac.inputs["From Max"].default_value = .5
+        if not accent: fac.inputs["To Max"].default_value = 0
+        nt.links.new(sep.outputs[1], fac.inputs["Value"])
+        dark = nt.nodes.new("ShaderNodeHueSaturation"); dark.inputs["Saturation"].default_value = 0; dark.inputs["Value"].default_value = .35
+        nt.links.new(src, dark.inputs["Color"])
+        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs["B"].default_value = yellow
+        nt.links.new(fac.outputs["Result"], mx.inputs["Factor"]); nt.links.new(dark.outputs["Color"], mx.inputs["A"]); nt.links.new(mx.outputs["Result"], bc)
+        b.inputs["Metallic"].default_value = .15; b.inputs["Roughness"].default_value = .6
+        return
+    r, g, bl = bc.default_value[:3]; hi = max(r, g, bl); lo = min(r, g, bl); sat = (hi - lo) / hi if hi else 0
+    if sat > .4 and r > g > bl:                       # yellows and oranges become safety yellow
+        bc.default_value = yellow if g > .2 * r else (.02, .02, .022, 1); b.inputs["Metallic"].default_value = 0; b.inputs["Roughness"].default_value = .5
+    elif metal > .5 and hi > .4:                      # guide rods and pins: satin steel
+        b.inputs["Metallic"].default_value = 1; b.inputs["Roughness"].default_value = .35
+    else:                                             # frames, plastics, leather: matte black
+        bc.default_value = (min(r, .03), min(g, .03), min(bl, .032), 1) if hi < .5 else (.03, .03, .032, 1)
+        b.inputs["Metallic"].default_value = .1 if metal > .5 else 0; b.inputs["Roughness"].default_value = max(.55, b.inputs["Roughness"].default_value)
 
 # ---------- geometry helpers ----------
 GROUP = None  # objects are parented to the current machine's empty
@@ -301,9 +359,11 @@ def punch_bag(loc):
 
 # layout (x along the room, y across; free weights by the mirror wall y~0, machines towards y~8)
 MD = os.path.join(os.path.dirname(OUT), "3d", "models")  # free CC BY models from Sketchfab, credits in artifacts/powerzone/3d/models.md
-def imp(key, loc, rz=0, h=None, decimate=0):
+def imp(key, loc, rz=0, h=None, decimate=0, accent=True):
     before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(MD, key + ".glb"))
     new = [o for o in bpy.data.objects if o not in before]; bpy.context.view_layer.update()
+    for o in new:
+        for s in getattr(o, "material_slots", []): gym_look(s.material, accent)
     pts = [o.matrix_world @ Vector(c) for o in new if o.type == "MESH" for c in o.bound_box]
     lo = Vector([min(p[i] for p in pts) for i in range(3)]); hi = Vector([max(p[i] for p in pts) for i in range(3)])
     c = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
@@ -320,7 +380,7 @@ imp("treadmill", (1.6, 6.9), 180, 1.45); imp("treadmill", (1.6, 5.7), 180, 1.45)
 imp("trainer", (4.3, 7.2), 0, 2.1)
 imp("row", (6.4, 7.3), 0, 1.45, .35)
 imp("fly", (8.3, 7.3), 0, 2.0, .3)
-imp("legpress", (10.3, 6.7), 0, 1.6)
+imp("legpress", (10.3, 6.7), 0, 1.6, accent=False)
 imp("legcurl", (12.7, 6.9), 0, 1.55)
 imp("flat", (4.2, 3.0), 0, 1.3)
 imp("incline", (5.7, 3.0), 0, 1.2)
