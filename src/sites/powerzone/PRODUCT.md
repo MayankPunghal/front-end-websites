@@ -28,7 +28,7 @@ Gym on Mahendragarh Road, near Tata Motors, Satnali, Haryana 123024. Open 7 days
 - Ladies batch, slot 1: 10:00 AM – 11:30 AM
 - Ladies batch, slot 2: 04:00 PM – 05:00 PM
 - Evening general shift: 05:00 PM – 10:00 PM
-- Sunday conditioning: 06:00 AM – 10:00 AM
+- Sunday: closed (confirmed by Mayank, 17 Dec 2026)
 
 Phones: +91 95878 38873 (calls and WhatsApp), +91 89492 29685. Instagram: @the_powerzone_gym_satnali. Google rating 5.0 (5 reviews, Dec 2026).
 
@@ -36,7 +36,7 @@ Phones: +91 95878 38873 (calls and WhatsApp), +91 89492 29685. Instagram: @the_p
 
 Programs: strength and bodybuilding, ladies batch, cardio and fat loss, one-to-one personal training, diet plans (desi veg and non-veg), police and army physical-test prep.
 
-Membership (current site lists ranges; owner to confirm exact figures): 1 month ₹800–1,000; 3 months ₹2,200–2,500; 12 months ₹7,500–8,500; personal training on request.
+Membership: the site shows no fee amounts (decided 17 Dec 2026); visitors ask Vikash on WhatsApp or by phone. Plans are 1, 3 and 12 months plus personal training.
 
 Offer details taken from the current site (thepowerzone.in, 17 Dec 2026), to confirm with Vikash: lockers and changing area; form correction; weekly progress checks for fat-loss members; 3-month plan adds a workout split and diet guidance; 12-month plan adds a full diet plan, monthly progress checks and two guest passes; student and police/army group packages on request. Exact fees and Sunday hours also to confirm.
 

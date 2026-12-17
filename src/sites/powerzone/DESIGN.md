@@ -192,6 +192,7 @@ Borders are 1px hairlines. Photos are not framed except the pride news image, wh
 - **Line (secondary):** Transparent with a 1px `fg-line` border and Warm Off-White text. Hover sets the border to full `fg` and adds `fg-wash` fill.
 - **Dark (on gold field):** On Gold fill with Gold Light text. Hover to Ink Deep.
 - **Motion:** Colour and border transitions over .25s on the expo-out curve `cubic-bezier(.16, 1, .3, 1)`. Press scales to .97 (disabled under reduced motion).
+- **Page motion (GSAP + ScrollTrigger + Lenis, all skipped under reduced motion):** hero assembles once on load; hero photos and the medal band drift on scrub; h2s rise out of a clip mask; content blocks batch-fade up (36px, expo-out, 70ms stagger); the gold ladies field wipes up and its times slide in; the day bar fills from 5 AM and the Now marker drops in; a two-phrase ticker (Satnali, Haryana / Workout hojaye) loops and speeds up with scroll velocity; the closing h2 scales from .86 on scrub; the nav tucks away on scroll down; buttons lean toward the pointer on fine-pointer screens; FAQ answers open with a height transition.
 
 ### Status Pill
 - **Style:** Ink Panel background, 1px Hairline border, pill radius. A dot before the text is Muted Stone when closed and Live Green when open. The text is computed live from the schedule (main.ts).

@@ -11,7 +11,6 @@ const WEEK: Slot[] = [
   { a: 960, b: 1020, name: 'Ladies batch' },
   { a: 1020, b: 1320, name: 'General shift' },
 ];
-const SUNDAY: Slot[] = [{ a: 360, b: 600, name: 'Sunday conditioning' }];
 const clock = (m: number) => { const h = Math.floor(m / 60), mm = m % 60, h12 = h % 12 || 12; return `${h12}${mm ? `:${String(mm).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`; };
 const nowIST = () => {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
@@ -19,15 +18,15 @@ const nowIST = () => {
 };
 
 function status() {
-  const { day, m } = nowIST(), today = day === 'Sun' ? SUNDAY : WEEK;
+  const { day, m } = nowIST(), today = day === 'Sun' ? [] : WEEK;
   const open = today.find(s => m >= s.a && m < s.b);
   const el = document.querySelector<HTMLElement>('[data-status]');
   if (el) {
     let text: string;
     if (open) text = `Open now · ${open.name} until ${clock(open.b)}`;
     else {
-      const next = today.find(s => s.a > m) ?? (day === 'Sat' ? SUNDAY[0] : WEEK[0]);
-      text = `Closed now · opens ${clock(next.a)}${today.includes(next) ? '' : ' tomorrow'}`;
+      const next = today.find(s => s.a > m);
+      text = next ? `Closed now · opens ${clock(next.a)}` : `Closed now · opens ${day === 'Sat' ? 'Monday' : 'tomorrow'} 5 AM`;
     }
     el.toggleAttribute('data-open', !!open);
     el.querySelector('span')!.textContent = text;
@@ -91,5 +90,48 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // the medal band drifts behind its text (the same device as the hero photos)
   gsap.fromTo('[data-band]', { yPercent: -8, scale: 1.15 }, { yPercent: 8, scale: 1.15, ease: 'none', scrollTrigger: { trigger: '.pride', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach(el => gsap.fromTo(el, { scale: 1.12, yPercent: -4 }, { scale: 1.12, yPercent: 4, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+
+  // ---- page-wide movement ----
+  // nav tucks away while reading down, returns on the way up
+  const nav = document.querySelector<HTMLElement>("[data-nav]");
+  if (nav) ScrollTrigger.create({ start: 120, end: "max", onUpdate: s => nav.classList.toggle("is-tucked", s.direction === 1 && s.scroll() > 400) });
+
+  // headings rise out of a mask, then their lines follow
+  gsap.utils.toArray<HTMLElement>("main h2").forEach(h => gsap.from(h, { yPercent: 60, opacity: 0, clipPath: "inset(0 0 100% 0)", duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 88%" } }));
+  ScrollTrigger.batch(".sec__head p, .prog, .plan, .pt, .fees__note, .faq details, .visit__grid > div, .visit__cta, .coach__text > *, .pride__text p, .medal, .pride__news, .ladies__lede, .ladies .btn", {
+    start: "top 90%", once: true,
+    onEnter: els => gsap.from(els, { y: 36, opacity: 0, duration: .9, ease: "expo.out", stagger: .07, overwrite: true }),
+  });
+
+  // the gold field wipes up, then its times slide in
+  gsap.from(".ladies", { clipPath: "inset(18% 0 0 0)", ease: "none", scrollTrigger: { trigger: ".ladies", start: "top bottom", end: "top 35%", scrub: true } });
+  gsap.from(".slot", { x: 60, opacity: 0, duration: 1, ease: "expo.out", stagger: .12, scrollTrigger: { trigger: ".slots", start: "top 85%" } });
+
+  // the day fills in from 5 AM, then the now marker drops in
+  const day = gsap.timeline({ scrollTrigger: { trigger: "[data-day]", start: "top 80%" } });
+  day.from(".blk", { scaleX: 0, transformOrigin: "0 50%", duration: .9, ease: "power3.out", stagger: .12 })
+    .from("[data-now]", { y: -24, opacity: 0, duration: .6, ease: "back.out(2)" }, "-=.3")
+    .from(".sched > div", { y: 20, opacity: 0, duration: .6, ease: "expo.out", stagger: .05 }, "-=.6");
+
+  // the ticker runs on its own and speeds up with the scroll
+  const track = document.querySelector<HTMLElement>("[data-ticker]");
+  if (track) {
+    const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: "none", repeat: -1 });
+    ScrollTrigger.create({ trigger: ".ticker", start: "top bottom", end: "bottom top", onUpdate: s => {
+      const v = gsap.utils.clamp(-6, 6, s.getVelocity() / 300);
+      gsap.to(loop, { timeScale: (s.direction || 1) * (1 + Math.abs(v)), duration: .2, overwrite: true });
+      gsap.to(loop, { timeScale: s.direction || 1, duration: 1.2, delay: .2, overwrite: false });
+    } });
+  }
+
+  // the closing line grows as it arrives
+  gsap.fromTo("#visit-h", { scale: .86, transformOrigin: "0 100%" }, { scale: 1, ease: "none", scrollTrigger: { trigger: ".visit", start: "top bottom", end: "top 30%", scrub: true } });
+
+  // buttons lean toward the pointer on desktops
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) document.querySelectorAll<HTMLElement>(".btn").forEach(b => {
+    const x = gsap.quickTo(b, "x", { duration: .4, ease: "power3" }), y = gsap.quickTo(b, "y", { duration: .4, ease: "power3" });
+    b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * .18); y((e.clientY - r.top - r.height / 2) * .3); });
+    b.addEventListener("pointerleave", () => { x(0); y(0); });
+  });
 
 }
