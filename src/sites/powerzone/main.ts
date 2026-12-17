@@ -1,4 +1,4 @@
-// Power Zone: live open/closed status, the day timeline's "now" marker, and the page's motion (GSAP + Lenis).
+// Power Zone: live open/closed status and the page's motion (GSAP + Lenis).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -30,13 +30,6 @@ function status() {
     }
     el.toggleAttribute('data-open', !!open);
     el.querySelector('span')!.textContent = text;
-  }
-  // the timeline shows Monday to Saturday from 5 AM to 10 PM
-  const now = document.querySelector<HTMLElement>('[data-now]');
-  if (now) {
-    const on = day !== 'Sun' && m >= 300 && m <= 1320;
-    now.classList.toggle('is-on', on);
-    if (on) now.style.left = `${((m - 300) / 1020) * 100}%`;
   }
 }
 status();
@@ -79,7 +72,6 @@ const split = (el: HTMLElement) => {
 };
 const heads = [...document.querySelectorAll<HTMLElement>('[data-head]')], ledes = [...document.querySelectorAll<HTMLElement>('[data-lede]')];
 const film = document.querySelector<HTMLVideoElement>('[data-film]'), btns = [...document.querySelectorAll<HTMLButtonElement>('[data-go]')];
-const num = document.querySelector<HTMLElement>('[data-num]');
 if (!still) heads.forEach(split);
 let cur = 0, busy = false, run: gsap.core.Tween | undefined;
 const bar = () => {
@@ -92,7 +84,7 @@ function go(n: number) {
   if (n === cur || busy) return bar();
   const from = cur; cur = n;
   btns.forEach((x, i) => x.setAttribute('aria-pressed', String(i === n)));
-  if (still) { swap(heads, n); swap(ledes, n); if (num) num.textContent = String(n + 1).padStart(2, '0'); return; }
+  if (still) { swap(heads, n); swap(ledes, n); return; }
   busy = true;
   const outC = heads[from].querySelectorAll('.c'), inC = heads[n].querySelectorAll('.c');
   const tl = gsap.timeline({ onComplete: () => { busy = false; bar(); } });
@@ -101,9 +93,6 @@ function go(n: number) {
     .to(ledes[from], { y: -24, opacity: 0, duration: .45, ease: 'power2.in' }, .05)
     .add(() => { swap(heads, n); swap(ledes, n); }, .62)
     // number rolls
-    .to(num, { yPercent: -110, opacity: 0, duration: .35, ease: 'power2.in' }, .2)
-    .add(() => { if (num) num.textContent = String(n + 1).padStart(2, '0'); }, .6)
-    .fromTo(num, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .6, ease: 'expo.out' }, .6)
     // in: letters rise from below with a slight tilt, word by word
     .fromTo(inC, { yPercent: 130, xPercent: -20, rotate: 10, opacity: 0, filter: 'blur(6px)' }, { yPercent: 0, xPercent: 0, rotate: 0, opacity: 1, filter: 'blur(0px)', duration: 1, ease: 'expo.out', stagger: .024 }, .62)
     .fromTo(ledes[n], { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'expo.out' }, .9);
@@ -169,7 +158,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   intro.from('[data-stage]', { opacity: 0, scale: 1.12, duration: 2, ease: 'expo.out' })
     .from('.hx__h.is-on .c', { yPercent: 130, xPercent: -20, rotate: 10, opacity: 0, filter: 'blur(6px)', duration: 1.1, stagger: .03 }, .35)
     .from('.hero__lede.is-on', { y: 24, opacity: 0, duration: .9 }, .8)
-    .from('.stage__num, .stage__addr', { y: 20, opacity: 0, duration: .8, stagger: .1 }, .9)
+    .from(".stage__addr", { y: 20, opacity: 0, duration: .8 }, .9)
     .from('[data-status], [data-hero-fade]', { y: 18, opacity: 0, duration: .9, stagger: .08 }, .45);
 
   // hero photos drift apart as the page scrolls
@@ -209,22 +198,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   gsap.from(".ladies", { clipPath: "inset(18% 0 0 0)", ease: "none", scrollTrigger: { trigger: ".ladies", start: "top bottom", end: "top 35%", scrub: true } });
   gsap.from(".slot", { x: 60, opacity: 0, duration: 1, ease: "expo.out", stagger: .12, scrollTrigger: { trigger: ".slots", start: "top 85%" } });
 
-  // the day fills in from 5 AM, then the now marker drops in
-  const day = gsap.timeline({ scrollTrigger: { trigger: "[data-day]", start: "top 80%" } });
-  day.from(".blk", { scaleX: 0, transformOrigin: "0 50%", duration: .9, ease: "power3.out", stagger: .12 })
-    .from("[data-now]", { y: -24, opacity: 0, duration: .6, ease: "back.out(2)" }, "-=.3")
-    .from(".sched > div", { y: 20, opacity: 0, duration: .6, ease: "expo.out", stagger: .05 }, "-=.6");
-
-  // the ticker runs on its own and speeds up with the scroll
-  const track = document.querySelector<HTMLElement>("[data-ticker]");
-  if (track) {
-    const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: "none", repeat: -1 });
-    ScrollTrigger.create({ trigger: ".ticker", start: "top bottom", end: "bottom top", onUpdate: s => {
-      const v = gsap.utils.clamp(-6, 6, s.getVelocity() / 300);
-      gsap.to(loop, { timeScale: (s.direction || 1) * (1 + Math.abs(v)), duration: .2, overwrite: true });
-      gsap.to(loop, { timeScale: s.direction || 1, duration: 1.2, delay: .2, overwrite: false });
-    } });
-  }
+  // the timetable rows rise in
+  gsap.from(".sched > div", { y: 20, opacity: 0, duration: .6, ease: "expo.out", stagger: .05, scrollTrigger: { trigger: ".sched", start: "top 85%" } });
 
   // the closing line grows as it arrives
   gsap.fromTo("#visit-h", { scale: .86, transformOrigin: "0 100%" }, { scale: 1, ease: "none", scrollTrigger: { trigger: ".visit", start: "top bottom", end: "top 30%", scrub: true } });
