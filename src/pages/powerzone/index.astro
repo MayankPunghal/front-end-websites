@@ -324,7 +324,9 @@ const plans = [
 
     /* instagram reel row: runs on its own, pauses under the pointer */
     .ig__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
-    .ig__row { overflow: clip; }
+    .ig__row { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding-bottom: 1rem; cursor: grab; }
+    .ig__row.is-drag { cursor: grabbing; user-select: none; }
+    .ig__track li:first-child { padding-left: max(var(--gx), calc((100vw - var(--wrap)) / 2 + var(--gx))); }
     .ig__track { list-style: none; margin: 0; padding: 0; display: flex; width: max-content; }
     .ig__track li { padding-right: 1rem; }
     .igc { position: relative; display: block; width: clamp(11rem, 16vw, 15rem); aspect-ratio: 9 / 16; overflow: clip; border-radius: 4px; background: var(--ink-3); }
@@ -337,7 +339,7 @@ const plans = [
     .igc__play .ic { width: 1.25rem; height: 1.25rem; margin-left: 2px; }
     .igc__tag { position: absolute; left: .75rem; bottom: .75rem; padding: .25rem .6rem; border-radius: 999px; background: var(--ink-90); color: var(--fg); font-size: .8125rem; }
     .iglink { display: inline-flex; align-items: center; gap: .5rem; }
-    @media (prefers-reduced-motion: reduce) { .ig__row { overflow-x: auto; } .ig__dup { display: none; } .igc, .igc img { transition: none; } .igc:hover, .igc:focus-visible { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .ig__dup { display: none; } .igc, .igc img { transition: none; } .igc:hover, .igc:focus-visible { transform: none; } }
 
     /* visit */
     .visit h2 { font-size: clamp(3.25rem, 1.4rem + 8vw, 9rem); }

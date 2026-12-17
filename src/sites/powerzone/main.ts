@@ -88,6 +88,40 @@ if (peek && list && matchMedia('(hover: hover) and (min-width: 48.01rem)').match
   if (slides.length > 1) setTimeout(bar, still ? 0 : 1600);
 }
 
+// ---- instagram row: scroll, swipe or drag it sideways; with motion allowed it also drifts on its own and loops ----
+{
+  const row = document.querySelector<HTMLElement>('[data-igrow]');
+  if (row) {
+    const drift = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let held = false, idle = 0, x = 0, drag: { x: number; s: number } | null = null, moved = false;
+    if (drift) {
+      // one copy's width: where the duplicate starts, minus the lead-in padding of the first card
+      const first = row.querySelector<HTMLElement>('li')!, dup = row.querySelector<HTMLElement>('.ig__dup')!;
+      const half = () => dup.offsetLeft - parseFloat(getComputedStyle(first).paddingLeft);
+      const tick = (t: number) => {
+        if (!held && !drag && t > idle) { x = (x || row.scrollLeft) + .5; if (x >= dup.offsetLeft) x -= half(); row.scrollLeft = x; }
+        else x = row.scrollLeft;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      const rest = () => { idle = performance.now() + 2500; };
+      row.addEventListener('pointerenter', () => (held = true));
+      row.addEventListener('pointerleave', () => { held = false; rest(); });
+      row.addEventListener('focusin', () => (held = true));
+      row.addEventListener('focusout', () => (held = false));
+      row.addEventListener('wheel', rest, { passive: true });
+      row.addEventListener('touchstart', rest, { passive: true });
+      row.addEventListener('scroll', () => { if (row.scrollLeft >= dup.offsetLeft) row.scrollLeft -= half(); }, { passive: true });
+    }
+    // drag with a mouse; a drag never opens the post
+    row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; drag = { x: e.clientX, s: row.scrollLeft }; moved = false; });
+    addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; if (Math.abs(d) > 4) { moved = true; row.classList.add('is-drag'); } row.scrollLeft = drag.s - d; });
+    addEventListener('pointerup', () => { drag = null; row.classList.remove('is-drag'); });
+    row.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+    row.addEventListener('dragstart', e => e.preventDefault());
+  }
+}
+
 // ---- motion (skipped entirely for reduced motion; everything is visible without it) ----
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   gsap.registerPlugin(ScrollTrigger);
@@ -163,14 +197,5 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     b.addEventListener("pointerleave", () => { x(0); y(0); });
   });
 
-  // instagram row runs on its own and pauses under the pointer or focus
-  const igt = document.querySelector<HTMLElement>("[data-igtrack]");
-  if (igt) {
-    const ig = gsap.to(igt, { xPercent: -50, duration: 60, ease: "none", repeat: -1 });
-    const row = igt.parentElement!;
-    const slow = (v: number) => gsap.to(ig, { timeScale: v, duration: .6, overwrite: true });
-    row.addEventListener("pointerenter", () => slow(0)); row.addEventListener("pointerleave", () => slow(1));
-    row.addEventListener("focusin", () => slow(0)); row.addEventListener("focusout", () => slow(1));
-  }
 
 }
