@@ -100,7 +100,7 @@ def gym_look(m, accent=True):
         fac = nt.nodes.new("ShaderNodeMapRange"); fac.inputs["From Min"].default_value = .35; fac.inputs["From Max"].default_value = .5
         if not accent: fac.inputs["To Max"].default_value = 0
         nt.links.new(sep.outputs[1], fac.inputs["Value"])
-        dark = nt.nodes.new("ShaderNodeHueSaturation"); dark.inputs["Saturation"].default_value = 0; dark.inputs["Value"].default_value = .35
+        dark = nt.nodes.new("ShaderNodeHueSaturation"); dark.inputs["Saturation"].default_value = 0; dark.inputs["Value"].default_value = .2
         nt.links.new(src, dark.inputs["Color"])
         mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs["B"].default_value = yellow
         nt.links.new(fac.outputs["Result"], mx.inputs["Factor"]); nt.links.new(dark.outputs["Color"], mx.inputs["A"]); nt.links.new(mx.outputs["Result"], bc)
@@ -427,6 +427,7 @@ PILOTS = [  # entrance, cable stations, bench row, leg press, squat rack and tyr
     ((8.4, 4.8, 1.5), (11.5, 6.8, .8)),
     ((9.4, 4.6, 1.3), (13.9, 3.2, 1.2)),
     ((7, 4, 9.5), (7, 4.01, 0)),
+    ((11.6, 4.0, 1.55), (13.93, 4.0, 1.5)),  # logo close-up
 ]
 # fly-through: camera glides down the aisle, turning to each station. ANIM=1 renders frames 1..288 (24 fps, 12 s);
 # FRAMES=1,96,200 renders only those frames (pilot). Output: artifacts/powerzone/3d/frames/####.png at 960x540.
