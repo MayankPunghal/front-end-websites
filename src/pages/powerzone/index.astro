@@ -10,11 +10,16 @@ const FEES = wa('Hi Vikash, what is the fee for a membership at Power Zone? I am
 const PT = wa('Hi Vikash, I would like to ask about personal training at Power Zone.');
 const MAP = 'https://www.google.com/maps/search/?api=1&query=The+Power+Zone+Gym+Satnali';
 const IG = 'https://www.instagram.com/the_powerzone_gym_satnali/';
+const slides = [
+  { src: "cardio-1351.webp", srcset: `${img("cardio-640.webp")} 640w, ${img("cardio-1080.webp")} 1080w, ${img("cardio-1351.webp")} 1351w`, w: 1351, h: 2400, pos: "50% 62%", label: "The floor", alt: "Treadmill by the window on the Power Zone floor" },
+  { src: "tyre-1351.webp", srcset: `${img("tyre-640.webp")} 640w, ${img("tyre-1080.webp")} 1080w, ${img("tyre-1351.webp")} 1351w`, w: 1351, h: 2400, pos: "50% 70%", label: "Conditioning", alt: "Tractor tyre and sledgehammer for conditioning work" },
+  { src: "vikash-1080.webp", srcset: `${img("vikash-640.webp")} 640w, ${img("vikash-1080.webp")} 1080w`, w: 1080, h: 1300, pos: "50% 28%", label: "Your coach", alt: "Vikash Kumar training on the Power Zone floor" },
+];
 const programs = [
   { name: 'Strength and muscle', line: 'Barbells, dumbbells, cable stations, and a plan that adds weight week by week.', pic: 'dumbbells-640.webp' },
   { name: 'Fat loss and cardio', line: 'Treadmills, spin bikes, ropes and circuits, with a check-in every week.', pic: 'cardio-640.webp' },
   { name: 'Ladies batch', line: 'Two women-only slots every day. Same floor, same coaching.', pic: 'bench-640.webp', href: '#ladies' },
-  { name: 'Personal training', line: 'One-to-one sessions with Vikash for faster progress or one clear goal.', pic: 'bench-640.webp' },
+  { name: 'Personal training', line: 'One-to-one sessions with me, for faster progress or one clear goal.', pic: 'bench-640.webp' },
   { name: 'Police and army prep', line: 'Running, strength and test drills for the physical exam.', pic: 'tyre-640.webp' },
   { name: 'Diet plans', line: 'Meals built from food you already eat: dal, paneer, eggs, chicken. No starving.', pic: 'dumbbells-640.webp' },
 ];
@@ -47,7 +52,7 @@ const ldGym = {
   amenityFeature: ["Ladies-only batch", "Free weights and barbells", "Cardio section", "Lockers and changing area", "Certified personal trainer"].map(name => ({ "@type": "LocationFeatureSpecification", name, value: true })),
   sameAs: [IG],
 };
-const faqs: [string, string][] = [ [ "Where is The Power Zone Gym?", "On Mahendragarh Road, near Tata Motors, in Satnali, Haryana 123024. It is easy to reach from Surani, Nanwan, Digrota and nearby villages." ], [ "When is the ladies batch?", "Monday to Saturday, 10:00 to 11:30 AM and 4:00 to 5:00 PM. During these slots the whole floor is reserved for women." ], [ "Is the first session really free?", "Yes. Message Vikash on WhatsApp to pick a time, then come in and train." ], [ "How much are the fees?", "It depends on the plan and batch you choose. Message Vikash on WhatsApp or call 95878 38873 and he will tell you." ], [ "Do I get a diet plan?", "Every member gets diet advice built around desi food. Longer plans and personal training come with a full plan." ], [ "Is the gym open on Sunday?", "No, the gym is closed on Sunday. Monday to Saturday it is open from 5 AM to 10 PM, with a break from 11:30 AM to 4 PM." ] ];
+const faqs: [string, string][] = [ [ "Where is The Power Zone Gym?", "On Mahendragarh Road, near Tata Motors, in Satnali, Haryana 123024. It is easy to reach from Surani, Nanwan, Digrota and nearby villages." ], [ "When is the ladies batch?", "Monday to Saturday, 10:00 to 11:30 AM and 4:00 to 5:00 PM. During these slots the whole floor is reserved for women." ], [ "Is the first session really free?", "Yes. Message me on WhatsApp to pick a time, then come in and train." ], [ "How much are the fees?", "It depends on the plan and batch you choose. Message me on WhatsApp or call 95878 38873 and I will tell you." ], [ "Do I get a diet plan?", "Every member gets my diet advice, built around desi food. Longer plans and personal training come with a full diet plan." ], [ "Is the gym open on Sunday?", "No, the gym is closed on Sunday. Monday to Saturday it is open from 5 AM to 10 PM, with a break from 11:30 AM to 4 PM." ] ];
 const ldFaq = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
 const plans = [
   { term: '1 month', note: 'The full floor, in the morning or evening shift.' },
@@ -59,6 +64,7 @@ const plans = [
 <html lang="en-IN">
 <head>
   <meta charset="utf-8" />
+  <script is:inline>document.documentElement.classList.add("js")</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>The Power Zone Gym Satnali | Ladies Batch, Personal Training</title>
   <meta name="description" content="Gym on Mahendragarh Road, near Tata Motors, Satnali. Owner Vikash Kumar trains every member: weights, fat loss, ladies batch, army prep. First session free." />
@@ -154,53 +160,69 @@ const plans = [
     @media (max-width: 64rem) { .nav ul { display: none; } }
     @media (max-width: 40rem) { .nav .btn { display: none; } .brand small { display: none; } }
 
-    /* hero */
-    .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: clip; isolation: isolate; }
-    .hero__pics { position: absolute; inset: 0 0 0 auto; width: 54%; z-index: -2; }
-    .hp { position: absolute; margin: 0; overflow: clip; border-radius: 3px; background: var(--ink-3); }
-    .hp img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.78) contrast(1.1) saturate(.75); }
-    .hp--a { right: 30%; top: 12%; width: 40%; aspect-ratio: 9 / 16; }
-    .hp--b { right: 3%; top: 26%; width: 25%; aspect-ratio: 9 / 16; }
-    .hp--c { right: 72%; top: 46%; width: 22%; aspect-ratio: 9 / 16; }
-    .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, var(--ink) 30%, var(--ink-0) 62%), linear-gradient(0deg, var(--ink) 0%, var(--ink-0) 35%); }
-    @media (max-width: 48rem) {
-      .hero__pics { width: 100%; }
-      .hp--a { inset: 0; width: auto; aspect-ratio: auto; border-radius: 0; } .hp--a img { filter: brightness(.55) contrast(1.1) saturate(.7); }
-      .hp--b, .hp--c { display: none; }
-      .hero::after { background: linear-gradient(180deg, var(--ink-50) 0%, var(--ink-0) 30%, var(--ink-35) 55%, var(--ink) 96%); }
+    /* hero: full-bleed photos that crossfade, index on the right */
+    .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: clip; isolation: isolate; background: var(--ink); color: var(--fg); }
+    .hero__slides { position: absolute; inset: 0; z-index: -2; }
+    .slide { position: absolute; inset: 0; margin: 0; }
+    html:not(.js) .slide:not(:first-child) { display: none; }
+    .js .slide:not(.is-on) { opacity: 0; }
+    .slide img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.62) contrast(1.12) saturate(.72); }
+    .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, var(--ink-90) 0%, var(--ink-50) 38%, var(--ink-0) 70%), linear-gradient(0deg, var(--ink) 0%, var(--ink-35) 28%, var(--ink-0) 55%), linear-gradient(180deg, var(--ink-50) 0%, var(--ink-0) 18%); }
+    .hero__side { display: grid; gap: 1.5rem; align-content: end; justify-items: end; }
+    .idx { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; width: min(100%, 17rem); }
+    .idx button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: .2rem 1rem; align-items: baseline; width: 100%; padding: .55rem 0; color: var(--mute); transition: color .3s var(--ease); }
+    .idx button:hover, .idx button[aria-pressed="true"] { color: var(--fg); }
+    .idx button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+    .idx__n { font-variant-numeric: tabular-nums; font-size: .875rem; }
+    .idx__l { font-size: 1rem; }
+    .idx__bar { grid-column: 1 / -1; height: 2px; background: var(--fg-rule); overflow: clip; }
+    .idx__bar i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; }
+    .idx button[aria-pressed="true"] .idx__bar i { transform: scaleX(1); }
+    .hero__addr { display: inline-flex; align-items: center; gap: .45rem; font-size: .9375rem; color: var(--mute); }
+    @media (max-width: 56rem) {
+      .hero::after { background: linear-gradient(180deg, var(--ink-50) 0%, var(--ink-0) 26%, var(--ink-35) 50%, var(--ink) 92%); }
+      .hero__side { justify-items: start; }
+      .idx { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; width: 100%; }
+      .idx__l { font-size: .875rem; }
     }
-    .hero__in { max-width: var(--wrap); width: 100%; padding-top: 7rem; padding-bottom: clamp(2.5rem, 7svh, 5rem); display: grid; gap: 1.5rem; }
+    @media (max-width: 30rem) {
+      .idx button { grid-template-columns: 1fr; }
+      .idx__l { font-size: .8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
+    .hero__in { max-width: var(--wrap); width: 100%; padding-top: 7rem; padding-bottom: clamp(2.5rem, 7svh, 5rem); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem var(--col); align-items: end; }
+    .hero__main { display: grid; gap: 1.5rem; }
+    @media (max-width: 56rem) { .hero__in { grid-template-columns: minmax(0, 1fr); } }
     .status { display: inline-flex; align-items: center; gap: .55rem; justify-self: start; padding: .45rem .85rem .45rem .7rem; border-radius: 999px; background: var(--ink-2); border: 1px solid var(--line); font-size: .9375rem; font-variant-numeric: tabular-nums; }
     .status i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--mute); }
     .status[data-open] i { background: var(--go); }
-    .hero h1 { font-size: clamp(3.6rem, 1rem + 9vw, 9.5rem); line-height: .84; font-stretch: 62%; letter-spacing: -.015em; }
+    .hero h1 { font-size: clamp(3.75rem, 1rem + 10vw, 11rem); line-height: .84; font-stretch: 62%; letter-spacing: -.015em; }
     .hero h1 .ln { display: block; overflow: clip; padding-bottom: .04em; }
     .hero h1 .ln > span { display: block; }
     .hero h1 em { font-style: normal; color: var(--gold); }
     .hero__lede { max-width: 34rem; font-size: clamp(1.0625rem, 1rem + .35vw, 1.3125rem); color: var(--fg-2); }
     .hero__cta { display: flex; flex-wrap: wrap; gap: .75rem; }
-    .hero__foot { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-top: .5rem; padding-top: 1.25rem; border-top: 1px solid var(--fg-rule); font-size: .9375rem; color: var(--mute); }
-    .hero__foot span { display: inline-flex; align-items: center; gap: .45rem; }
 
     /* sections */
     .sec { padding-block: clamp(5rem, 12vw, 10rem); }
     .sec__head { display: grid; gap: 1.25rem; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); max-width: 50rem; }
     .sec__head p { font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); color: var(--mute); max-width: 40rem; }
 
-    /* pride: full-bleed band */
-    .pride { position: relative; isolation: isolate; overflow: clip; min-height: 100svh; display: grid; align-items: end; padding-block: clamp(6rem, 14vw, 10rem) clamp(4rem, 8vw, 7rem); }
-    .pride__bg { position: absolute; inset: 0; z-index: -2; }
-    .pride__bg img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 30%; filter: brightness(.6) contrast(1.08) saturate(.85); }
-    .pride::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--ink) 0%, var(--ink-50) 45%, var(--ink-0) 75%), linear-gradient(0deg, var(--ink) 0%, var(--ink-0) 40%); }
-    .pride__in { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: var(--col); align-items: end; }
-    .pride__text { display: grid; gap: 1.5rem; }
+    /* pride: the whole photo, set on a blurred copy of itself */
+    .pride { position: relative; isolation: isolate; overflow: clip; padding-block: clamp(5rem, 10vw, 9rem); }
+    .pride__bg { position: absolute; inset: -6%; z-index: -2; }
+    .pride__bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(40px) brightness(.35) saturate(.8); }
+    .pride::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--ink) 0%, var(--ink-35) 25%, var(--ink-35) 75%, var(--ink) 100%); }
+    .pride__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--col); align-items: center; }
+    .pride__photo { margin: 0; }
+    .pride__photo img { width: 100%; height: auto; max-height: 88svh; object-fit: contain; border: 6px solid var(--ink); box-shadow: 0 30px 80px var(--shade); }
+    .pride__text { display: grid; gap: 1.5rem; align-content: center; }
     .pride__text p { font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); max-width: 34rem; color: var(--fg-2); }
-    .pride__news { margin: 0; justify-self: end; width: min(100%, 22rem); }
-    .pride__news img { aspect-ratio: 1080 / 886; border: 6px solid var(--ink); box-shadow: 0 24px 60px var(--shade); }
+    .pride__news { margin: .5rem 0 0; width: min(100%, 18rem); }
+    .pride__news img { aspect-ratio: 1080 / 886; border: 4px solid var(--ink); box-shadow: 0 18px 40px var(--shade); }
     figcaption { margin-top: .75rem; font-size: .875rem; color: var(--mute); }
     .medal { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .9375rem; color: var(--mute); }
     .medal b { display: block; color: var(--gold); font-family: var(--display); font-stretch: 70%; font-weight: 800; font-size: 1.75rem; line-height: 1.05; text-transform: uppercase; }
-    @media (max-width: 56rem) { .pride { min-height: 0; padding-top: 22rem; } .pride__bg img { object-position: 60% 20%; } .pride::after { background: linear-gradient(0deg, var(--ink) 30%, var(--ink-35) 65%, var(--ink-0) 100%); } .pride__in { grid-template-columns: minmax(0, 1fr); } .pride__news { justify-self: start; width: 70%; } }
+    @media (max-width: 56rem) { .pride__in { grid-template-columns: minmax(0, 1fr); } .pride__news { width: 70%; } }
 
     /* coach */
     .coach { background: var(--ink-2); }
@@ -325,7 +347,7 @@ const plans = [
 THESIS: A one-man gym sold by the man himself. Refuses the template gym page of stat counters, stock athletes and five coaches.
 OWN-WORLD: Near-black floor, logo gold as the single accent and one full gold field (ladies batch); Archivo condensed 62-70% uppercase display over Archivo text; the gym's own photos, graded dark; hairline rules, no cards; one full-bleed photo band (the medal) carries the pride story.
 STORY: Visitor learns Vikash trains everyone, sees a gold medallist came from this floor, finds their program, timing and fee, and messages for a free trial.
-FIRST VIEWPORT: Headline ONE COACH. / EVERY REP. at ~10rem on the left over near-black; right half a staggered stack of three tall owner photos (treadmill, tyre, dumbbells) that rise in on load and drift at different speeds on scroll; one-line lede (Vikash Kumar trains every member himself.); gold "Book a free trial" + outline "Call"; live open/closed status above; address and hours rule below.
+FIRST VIEWPORT (rev 2): full-bleed owner photos crossfading under the headline, a numbered photo index with progress bars on the right. Was: Headline ONE COACH. / EVERY REP. at ~10rem on the left over near-black; right half a staggered stack of three tall owner photos (treadmill, tyre, dumbbells) that rise in on load and drift at different speeds on scroll; one-line lede (Vikash Kumar trains every member himself.); gold "Book a free trial" + outline "Call"; live open/closed status above; address and hours rule below.
 FORM: Category standard, played straight (user's choice), craft bar premium Indian gym chains. Seed 1f4a2a8f.
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 -->`} />
@@ -351,7 +373,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <li><a href="#programs">Programs</a></li>
         <li><a href="#ladies">Ladies batch</a></li>
         <li><a href="#timings">Timings</a></li>
-        <li><a href="#fees">Fees</a></li>
+        <li><a href="#plans">Memberships</a></li>
         <li><a href="#visit">Visit</a></li>
       </ul></nav>
       <a class="btn btn--gold" href={TRIAL} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa" /></svg>Free trial</a>
@@ -360,34 +382,40 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-h">
-      <div class="hero__pics" aria-hidden="false">
-        <figure class="hp hp--a" data-hp><img src={img('cardio-1080.webp')} srcset={`${img('cardio-640.webp')} 640w, ${img('cardio-1080.webp')} 1080w, ${img('cardio-1351.webp')} 1351w`} sizes="(max-width: 48rem) 100vw, 30vw" alt="Treadmill by the window on the Power Zone floor" width="1351" height="2400" fetchpriority="high" /></figure>
-        <figure class="hp hp--b" data-hp><img src={img('tyre-1080.webp')} srcset={`${img('tyre-640.webp')} 640w, ${img('tyre-1080.webp')} 1080w, ${img('tyre-1351.webp')} 1351w`} sizes="22vw" alt="Tractor tyre and sledgehammer for conditioning work" width="1351" height="2400" /></figure>
-        <figure class="hp hp--c" data-hp><img src={img('dumbbells-640.webp')} sizes="16vw" alt="Dumbbell rack along the mirror wall" width="720" height="1280" /></figure>
+      <div class="hero__slides" data-slides>
+        {slides.map((sl, i) => (
+          <figure class={`slide${i === 0 ? " is-on" : ""}`} data-slide><img src={img(sl.src)} srcset={sl.srcset} sizes="100vw" alt={sl.alt} width={sl.w} height={sl.h} {...(i === 0 ? { fetchpriority: "high" } : { loading: "lazy" })} style={`object-position:${sl.pos}`} /></figure>
+        ))}
       </div>
       <div class="wrap hero__in">
-        <p class="status" data-status><i aria-hidden="true"></i><span>Open Monday to Saturday, 5 AM to 10 PM</span></p>
-        <h1 id="hero-h"><span class="ln"><span>One coach.</span></span><span class="ln"><span><em>Every rep.</em></span></span></h1>
-        <p class="hero__lede" data-hero-fade>Vikash Kumar trains every member himself.</p>
-        <div class="hero__cta" data-hero-fade>
-          <a class="btn btn--gold" href={TRIAL} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa" /></svg>Book a free trial on WhatsApp</a>
-          <a class="btn btn--line" href="tel:+919587838873"><svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg>Call 95878 38873</a>
+        <div class="hero__main">
+          <p class="status" data-status><i aria-hidden="true"></i><span>Open Monday to Saturday, 5 AM to 10 PM</span></p>
+          <h1 id="hero-h"><span class="ln"><span>One coach.</span></span><span class="ln"><span><em>Every rep.</em></span></span></h1>
+          <p class="hero__lede" data-hero-fade>I’m Vikash. I train every member myself.</p>
+          <div class="hero__cta" data-hero-fade>
+            <a class="btn btn--gold" href={TRIAL} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa" /></svg>Book a free trial on WhatsApp</a>
+            <a class="btn btn--line" href="tel:+919587838873"><svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg>Call 95878 38873</a>
+          </div>
         </div>
-        <div class="hero__foot" data-hero-fade>
-          <span><svg class="ic" aria-hidden="true"><use href="#i-pin" /></svg>Mahendragarh Road, near Tata Motors, Satnali</span>
+        <div class="hero__side" data-hero-fade>
+          <ol class="idx" aria-label="Photos">
+            {slides.map((sl, i) => (<li><button type="button" data-go={i} aria-label={`Photo ${i + 1}: ${sl.label}`} aria-pressed={i === 0 ? "true" : "false"}><span class="idx__n">{String(i + 1).padStart(2, "0")}</span><span class="idx__l">{sl.label}</span><span class="idx__bar"><i data-bar></i></span></button></li>))}
+          </ol>
+          <p class="hero__addr"><svg class="ic" aria-hidden="true"><use href="#i-pin" /></svg>Mahendragarh Road, near Tata Motors, Satnali</p>
         </div>
       </div>
     </section>
 
     <section class="pride" aria-labelledby="pride-h">
-      <div class="pride__bg" aria-hidden="true"><img src={img('devender-medal-1080.webp')} srcset={`${img('devender-medal-640.webp')} 640w, ${img('devender-medal-1080.webp')} 1073w`} sizes="100vw" alt="" width="1073" height="1317" loading="lazy" data-band /></div>
+      <div class="pride__bg" aria-hidden="true"><img src={img("devender-medal-640.webp")} alt="" width="1073" height="1317" loading="lazy" data-band /></div>
       <div class="wrap pride__in">
+        <figure class="pride__photo"><img src={img("devender-medal-1080.webp")} srcset={`${img("devender-medal-640.webp")} 640w, ${img("devender-medal-1080.webp")} 1073w`} sizes="(max-width: 56rem) 92vw, 40vw" alt="Vikash Kumar holding up Devender Kumar’s Asian Para Games gold medal, Devender in his Team India jersey, in front of the gym’s congratulations banner" width="1073" height="1317" loading="lazy" /><figcaption>Me with Devender and his gold, back home in Satnali.</figcaption></figure>
         <div class="pride__text">
           <h2 id="pride-h">A gold medal started on this floor.</h2>
-          <p>Devender Kumar trained at Power Zone. In 2026 he won discus gold at the Asian Para Games in Japan, and when he came home, Satnali’s welcome rally ended here at the gym.</p>
+          <p>Devender Kumar trained here with me. In 2026 he won discus gold at the Asian Para Games in Japan, and when he came home, Satnali’s welcome rally ended right here at the gym.</p>
           <div class="medal"><div><b>Gold</b>Discus throw</div><div><b>Asian Para Games</b>Japan, 2026</div></div>
+          <figure class="pride__news"><img src={img("devender-news-640.webp")} srcset={`${img("devender-news-640.webp")} 640w, ${img("devender-news-1080.webp")} 1080w`} sizes="(max-width: 56rem) 70vw, 20vw" alt="Hindi newspaper report on Satnali’s welcome rally for Devender Kumar, which ended at The Power Zone Gym" width="1080" height="886" loading="lazy" /><figcaption>Local paper, 12 November 2026</figcaption></figure>
         </div>
-        <figure class="pride__news"><img src={img('devender-news-640.webp')} srcset={`${img('devender-news-640.webp')} 640w, ${img('devender-news-1080.webp')} 1080w`} sizes="(max-width: 56rem) 90vw, 30vw" alt="Hindi newspaper report on Satnali’s welcome rally for Devender Kumar, which ended at The Power Zone Gym; photo shows Devender Kumar with his medal" width="1080" height="886" loading="lazy" /><figcaption>Local paper, 12 November 2026</figcaption></figure>
       </div>
     </section>
 
@@ -399,10 +427,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <div class="coach__body">
           <h2 id="coach-h">Vikash Kumar</h2>
           <p class="coach__role">Owner and certified personal trainer</p>
-          <p>There’s no team of floor trainers here. Vikash runs Power Zone himself: he looks after every machine, writes your plan and stands beside your set. He’s strict about form and about showing up, because he wants you to actually change.</p>
+          <p>There’s no team of floor trainers here. I run Power Zone myself: I look after every machine, write your plan and stand beside your set. I’m strict about form and about showing up, because I want you to actually change.</p>
           <ul class="ticks">
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check" /></svg>Form checked on every lift, from your first day</li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check" /></svg>A plan written for your goal, not copied from a chart</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check" /></svg>I check your form on every lift, from day one</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check" /></svg>I write your plan for your goal, not from a chart</li>
             <li><svg class="ic" aria-hidden="true"><use href="#i-check" /></svg>Diet advice built around desi food</li>
           </ul>
         </div>
@@ -411,7 +439,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
     <section class="sec" id="programs" aria-labelledby="prog-h">
       <div class="wrap">
-        <div class="sec__head"><h2 id="prog-h">What you can train for</h2><p>Every program runs on the same floor, coached by Vikash. Not sure which fits? Ask on WhatsApp.</p></div>
+        <div class="sec__head"><h2 id="prog-h">What you can train for</h2><p>Every program runs on the same floor, and I coach all of them. Not sure which fits? Ask me on WhatsApp.</p></div>
         <ul class="progs" data-progs>
           {programs.map(p => (
             <li class="prog" data-pic={img(p.pic)}>
@@ -429,7 +457,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <div class="wrap ladies__grid">
         <div>
           <h2 id="ladies-h">Ladies batch. Women only.</h2>
-          <p class="ladies__lede">During these two slots the whole floor is reserved for women. Fat loss, toning or strength, at your own pace, with Vikash coaching.</p>
+          <p class="ladies__lede">During these two slots the whole floor is reserved for women. Fat loss, toning or strength, at your own pace, with me coaching.</p>
           <a class="btn btn--dark" href={LADIES} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa" /></svg>Ask about the ladies batch</a>
         </div>
         <div class="slots">
@@ -464,9 +492,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       </div>
     </section>
 
-    <section class="sec fees" id="fees" aria-labelledby="fees-h">
+    <section class="sec fees" id="plans" aria-labelledby="fees-h">
       <div class="wrap">
-        <div class="sec__head"><h2 id="fees-h">Fees</h2><p>Every plan includes the full floor, lockers and Vikash’s guidance. The longer you commit, the more coaching comes with it.</p></div>
+        <div class="sec__head"><h2 id="fees-h">Memberships</h2><p>Every plan includes the full floor, lockers and my guidance. The longer you commit, the more coaching I give you.</p></div>
         <div class="plans">
           {plans.map(p => (
             <div class={`plan${p.lead ? ' plan--lead' : ''}`}>
@@ -477,10 +505,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           ))}
         </div>
         <div class="pt">
-          <div><h3>Personal training</h3><p>One-to-one with Vikash, every session. For competition prep, the police or army physical, or faster fat loss. Priced to your plan.</p></div>
+          <div><h3>Personal training</h3><p>One-to-one with me, every session. For competition prep, the police or army physical, or faster fat loss. Priced to your plan.</p></div>
           <a class="btn btn--line" href={PT} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa" /></svg>Ask about personal training</a>
         </div>
-        <div class="fees__note"><p>Fees depend on the plan and batch, so Vikash tells you yours directly. Students and physical-test aspirants can ask about group rates.</p><div class="fees__cta"><a class="btn btn--gold" href={FEES} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa" /></svg>Ask the fee on WhatsApp</a><a class="btn btn--line" href="tel:+919587838873"><svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg>Call 95878 38873</a></div></div>
+        <div class="fees__note"><p>The fee depends on your plan and batch, so I tell you yours directly. Students and physical-test aspirants, ask me about group rates.</p><div class="fees__cta"><a class="btn btn--gold" href={FEES} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa" /></svg>Ask me the fee on WhatsApp</a><a class="btn btn--line" href="tel:+919587838873"><svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg>Call 95878 38873</a></div></div>
       </div>
     </section>
 
@@ -495,7 +523,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
     <section class="sec visit" id="visit" aria-labelledby="visit-h">
       <div class="wrap">
-        <h2 id="visit-h">Your first session is on us.</h2>
+        <h2 id="visit-h">Your first session is on me.</h2>
         <div class="visit__cta">
           <a class="btn btn--gold" href={TRIAL} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa" /></svg>Book a free trial on WhatsApp</a>
           <a class="btn btn--line" href={MAP} target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-pin" /></svg>Get directions</a>

@@ -59,6 +59,35 @@ if (peek && list && matchMedia('(hover: hover) and (min-width: 48.01rem)').match
   gsap.set(peek, { scale: .92 });
 }
 
+// ---- hero photos: crossfade every 6 s with a progress bar; under reduced motion they only change on click ----
+{
+  const slides = [...document.querySelectorAll<HTMLElement>('[data-slide]')], btns = [...document.querySelectorAll<HTMLButtonElement>('[data-go]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 0, run: gsap.core.Tween | undefined;
+  const bar = () => {
+    if (still) return;
+    run?.kill(); gsap.set('[data-bar]', { scaleX: 0 });
+    run = gsap.fromTo(btns[cur].querySelector('[data-bar]'), { scaleX: 0 }, { scaleX: 1, duration: 6, ease: 'none', onComplete: () => go((cur + 1) % slides.length) });
+  };
+  const go = (n: number) => {
+    if (n !== cur) {
+      const a = slides[cur], b = slides[n];
+      b.classList.add('is-on');
+      if (still) a.classList.remove('is-on');
+      else {
+        gsap.set(b, { zIndex: 1 }); gsap.set(a, { zIndex: 0 });
+        gsap.fromTo(b, { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'power2.inOut', onComplete: () => { a.classList.remove('is-on'); gsap.set(a, { opacity: 0 }); } });
+        gsap.fromTo(b.querySelector('img'), { scale: 1.14 }, { scale: 1, duration: 7.4, ease: 'power1.out' });
+      }
+      btns.forEach((x, i) => x.setAttribute('aria-pressed', String(i === n)));
+      cur = n;
+    }
+    bar();
+  };
+  btns.forEach((x, i) => x.addEventListener('click', () => go(i)));
+  if (slides.length > 1) setTimeout(bar, still ? 0 : 1600);
+}
+
 // ---- motion (skipped entirely for reduced motion; everything is visible without it) ----
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   gsap.registerPlugin(ScrollTrigger);
@@ -73,18 +102,18 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // the one authored moment: the hero assembles
   const intro = gsap.timeline({ defaults: { ease: 'expo.out' } });
   intro.from('.hero h1 .ln > span', { yPercent: 105, duration: 1.2, stagger: .12 })
-    .from('[data-hp]', { yPercent: 18, opacity: 0, clipPath: 'inset(100% 0 0 0)', duration: 1.4, stagger: .12 }, 0.1)
+    .from('.slide.is-on img', { scale: 1.25, duration: 2.4, ease: 'expo.out' }, 0)
     .from('[data-status], [data-hero-fade]', { y: 18, opacity: 0, duration: .9, stagger: .08 }, .45);
 
   // hero photos drift apart as the page scrolls
   const mm = gsap.matchMedia();
   mm.add('(min-width: 48.01rem)', () => {
-    [['.hp--a', -14], ['.hp--b', -32], ['.hp--c', 10]].forEach(([s, y]) => gsap.to(s as string, { yPercent: y as number, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }));
+    gsap.to('[data-slides]', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.hero h1', { yPercent: 30, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 
   });
   mm.add('(max-width: 48rem)', () => {
-    gsap.to('.hp--a img', { scale: 1.12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('[data-slides]', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   });
 
   // the medal band drifts behind its text (the same device as the hero photos)
