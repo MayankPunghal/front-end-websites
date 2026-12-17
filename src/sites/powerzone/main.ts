@@ -163,4 +163,14 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     b.addEventListener("pointerleave", () => { x(0); y(0); });
   });
 
+  // instagram row runs on its own and pauses under the pointer or focus
+  const igt = document.querySelector<HTMLElement>("[data-igtrack]");
+  if (igt) {
+    const ig = gsap.to(igt, { xPercent: -50, duration: 60, ease: "none", repeat: -1 });
+    const row = igt.parentElement!;
+    const slow = (v: number) => gsap.to(ig, { timeScale: v, duration: .6, overwrite: true });
+    row.addEventListener("pointerenter", () => slow(0)); row.addEventListener("pointerleave", () => slow(1));
+    row.addEventListener("focusin", () => slow(0)); row.addEventListener("focusout", () => slow(1));
+  }
+
 }
