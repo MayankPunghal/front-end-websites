@@ -145,6 +145,12 @@ for (const row of document.querySelectorAll<HTMLElement>("[data-igrow]")) {
   }
 }
 
+// ---- strip clips: play only while on screen; with reduced motion they stay on their poster ----
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target as HTMLVideoElement; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }));
+  document.querySelectorAll<HTMLVideoElement>("[data-clip]").forEach(v => io.observe(v));
+}
+
 // ---- motion (skipped entirely for reduced motion; everything is visible without it) ----
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   gsap.registerPlugin(ScrollTrigger);

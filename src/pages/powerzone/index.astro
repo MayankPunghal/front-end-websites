@@ -6,10 +6,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const img = (n: string) => `${base}/powerzone/img/${n}`;
 const ph = (k: string) => ({ style: `background-image:${(lqip as Record<string, string>)[k]}`, "data-ph": "", decoding: "async" as const });
 const floor = [
-  { k: "cardio", src: "cardio-1080.webp", srcset: `${img("cardio-640.webp")} 640w, ${img("cardio-1080.webp")} 1080w`, w: 1080, h: 1919, cap: "Treadmills by the turf lane", alt: "Treadmill on the Power Zone floor, with the turf lane and window curtains behind it" },
-  { k: "bench", src: "bench-720.webp", srcset: `${img("bench-640.webp")} 640w, ${img("bench-720.webp")} 720w`, w: 720, h: 1280, cap: "Benches and plate-loaded machines", alt: "Plate-loaded bench machines in a row along the gym wall" },
-  { k: "dumbbells", src: "dumbbells-720.webp", srcset: `${img("dumbbells-640.webp")} 640w, ${img("dumbbells-720.webp")} 720w`, w: 720, h: 1280, cap: "The dumbbell rack", alt: "Dumbbell rack and kettlebells on the rubber floor" },
-  { k: "tyre", src: "tyre-1080.webp", srcset: `${img("tyre-640.webp")} 640w, ${img("tyre-1080.webp")} 1080w`, w: 1080, h: 1919, cap: "Tyre and sledgehammer", alt: "Large training tyre with a sledgehammer leaning on it" },
+  { k: "img/cardio", src: "cardio-1080.webp", srcset: `${img("cardio-640.webp")} 640w, ${img("cardio-1080.webp")} 1080w`, w: 1080, h: 1919, cap: "Treadmills by the turf lane", alt: "Treadmill on the Power Zone floor, with the turf lane and window curtains behind it" },
+  { k: "clips/squat", clip: "squat", cap: "Squats, with a spotter" },
+  { k: "img/bench", src: "bench-720.webp", srcset: `${img("bench-640.webp")} 640w, ${img("bench-720.webp")} 720w`, w: 720, h: 1280, cap: "Benches and plate-loaded machines", alt: "Plate-loaded bench machines in a row along the gym wall" },
+  { k: "clips/deadlift", clip: "deadlift", cap: "Deadlift, form checked" },
+  { k: "img/floor", src: "floor-720.webp", srcset: `${img("floor-720.webp")} 720w`, w: 720, h: 900, cap: "The main floor", alt: "The main training floor with machines along the wall" },
+  { k: "clips/press", clip: "press", cap: "Incline dumbbell press" },
+  { k: "img/dumbbells", src: "dumbbells-720.webp", srcset: `${img("dumbbells-640.webp")} 640w, ${img("dumbbells-720.webp")} 720w`, w: 720, h: 1280, cap: "The dumbbell rack", alt: "Dumbbell rack and kettlebells on the rubber floor" },
+  { k: "clips/lift", clip: "lift", cap: "Barbell work" },
+  { k: "img/class", src: "class-720.webp", srcset: `${img("class-720.webp")} 720w`, w: 720, h: 900, cap: "Group floor session", alt: "Members doing floor exercises on the turf during a group session" },
+  { k: "clips/cable", clip: "cable", cap: "Cable station, coached" },
+  { k: "img/tyre", src: "tyre-1080.webp", srcset: `${img("tyre-640.webp")} 640w, ${img("tyre-1080.webp")} 1080w`, w: 1080, h: 1919, cap: "Tyre and sledgehammer", alt: "Large training tyre with a sledgehammer leaning on it" },
+  { k: "clips/drills", clip: "drills", cap: "Floor drills" },
 ];
 const PHONE = '919587838873';
 const wa = (t: string) => `https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`;
@@ -259,6 +267,7 @@ const plans = [
     .floor { padding-block: clamp(1.5rem, 3vw, 2.5rem) 0; }
     .floor .ig__row { padding-bottom: .5rem; }
     .floor__card { margin: 0; display: grid; gap: .6rem; width: clamp(13rem, 20vw, 20rem); }
+    .floor__card video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; background-size: cover; }
     .floor__card img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; filter: saturate(.85) contrast(1.05); }
     .floor__card figcaption { color: var(--mute); font-size: .9375rem; }
     .peek { position: fixed; left: 0; top: 0; z-index: 5; width: 17rem; aspect-ratio: 4 / 5; pointer-events: none; opacity: 0; overflow: clip; border-radius: 4px; box-shadow: 0 30px 60px var(--shade); }
@@ -449,7 +458,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <div class="ig__row" data-igrow data-speed="1.1">
         <ul class="ig__track">
           {[0, 1, 2].map(copy => floor.map(p => (
-            <li class={copy === 1 ? "ig__dup" : copy ? "floor__dup" : ""} aria-hidden={copy ? "true" : undefined}><figure class="floor__card"><img src={img(p.src)} srcset={p.srcset} sizes="(max-width: 48rem) 60vw, 20rem" alt={copy ? "" : p.alt} width={p.w} height={p.h} loading="lazy" {...ph(`img/${p.k}`)} /><figcaption>{p.cap}</figcaption></figure></li>
+            <li class={copy === 1 ? "ig__dup" : copy ? "floor__dup" : ""} aria-hidden={copy ? "true" : undefined}><figure class="floor__card">{p.clip ? <video muted loop playsinline preload="none" poster={`${base}/powerzone/clips/${p.clip}.webp`} width="432" height="540" aria-hidden="true" data-clip style={`background-image:${(lqip as Record<string, string>)[p.k]}`}><source src={`${base}/powerzone/clips/${p.clip}.mp4`} type="video/mp4" /></video> : <img src={img(p.src)} srcset={p.srcset} sizes="(max-width: 48rem) 60vw, 20rem" alt={copy ? "" : p.alt} width={p.w} height={p.h} loading="lazy" {...ph(p.k)} />}<figcaption>{p.cap}</figcaption></figure></li>
           )))}
         </ul>
       </div>

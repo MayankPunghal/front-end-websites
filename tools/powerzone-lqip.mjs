@@ -17,7 +17,7 @@ for (const [file, name, widths] of gallery) {
 }
 
 const map = {};
-for (const dir of ['img', 'ig', 'film']) {
+for (const dir of ['img', 'ig', 'film', 'clips']) {
   for (const f of readdirSync(join(pub, dir))) {
     if (!/\.webp$/.test(f) || /^logo/.test(f)) continue;
     const key = `${dir}/${f.replace(/-\d+\.webp$|\.webp$/, '')}`;
